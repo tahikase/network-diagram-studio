@@ -16,6 +16,7 @@
 // need snapshot-on-switch logic — the AnnotationOverlay just reads the
 // active tab's strokes directly.
 import { create } from 'zustand';
+import { layoutMovementBlocked, useLayoutLock } from '../canvas/layout-lock-store';
 import type { Diagram, DiagramEdge } from '../model/types';
 import type { NoteComment, NoteImage } from '../model/schema';
 import type { ShapeTextStyle } from '../model/shape-text';
@@ -372,6 +373,15 @@ function makeId(prefix: string) {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function shapeLayout(shape: Shape): string {
+  const ref = (end: ShapeEndRef | undefined) => end ? [end.kind, end.id, end.anchor?.x, end.anchor?.y] : null;
+  const geometry = shape.kind === 'arrow'
+    ? [shape.from.x, shape.from.y, shape.to.x, shape.to.y, ref(shape.fromRef), ref(shape.toRef)]
+    : shape.kind === 'ellipse' ? [shape.cx, shape.cy, shape.rx, shape.ry]
+    : [shape.x, shape.y, shape.w, shape.h, ...(shape.kind === 'callout' ? [shape.anchor.x, shape.anchor.y] : [])];
+  return JSON.stringify([shape.kind, shape.rotation ?? 0, ...geometry]);
+}
+
 const initialTabId = makeId('tab');
 const initialDiagram = makeEmptyTopology();
 
@@ -572,6 +582,7 @@ export const useTabsStore = create<TabsState>((set, get) => ({
       if (!active) return s;
       const prev = active.shapes.find((sh) => sh.id === shape.id);
       if (!prev) return s;
+      if (useLayoutLock.getState().locked && shapeLayout(prev) !== shapeLayout(shape) && layoutMovementBlocked()) return s;
       const tabs = s.tabs.map((t) =>
         t.id === s.activeTabId
           ? { ...t, shapes: t.shapes.map((sh) => (sh.id === shape.id ? shape : sh)) }
@@ -656,6 +667,8 @@ export const useTabsStore = create<TabsState>((set, get) => ({
         return next;
       });
       if (prevShapes.length === 0) return s;
+      if (useLayoutLock.getState().locked && newShapes.some((shape, index) =>
+        shapeLayout(shape) !== shapeLayout(prevShapes[index])) && layoutMovementBlocked()) return s;
       const tabs = s.tabs.map((t) =>
         t.id === s.activeTabId ? { ...t, shapes: shapesAfter } : t,
       );
@@ -680,6 +693,10 @@ export const useTabsStore = create<TabsState>((set, get) => ({
       const active = s.tabs.find((t) => t.id === s.activeTabId);
       if (!active) return s;
       const byId = new Map(updated.map((u) => [u.id, u]));
+      if (useLayoutLock.getState().locked && active.shapes.some(shape => {
+        const next = byId.get(shape.id);
+        return next && shapeLayout(shape) !== shapeLayout(next);
+      }) && layoutMovementBlocked()) return s;
       const tabs = s.tabs.map((t) =>
         t.id === s.activeTabId
           ? {
@@ -695,6 +712,7 @@ export const useTabsStore = create<TabsState>((set, get) => ({
     }),
 
   undo: () => {
+    if (layoutMovementBlocked()) return;
     const pending = get().undoStack;
     if (pending.length === 0) return;
     // v0.9.29 — put back the edges that rode along on a shape deletion.

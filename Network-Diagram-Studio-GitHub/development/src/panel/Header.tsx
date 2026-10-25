@@ -10,6 +10,8 @@ import { ScreenshotButton } from '../demo/NotesScreenshot';
 import { useT } from '../i18n/useT';
 import { CommandMenu, CommandMenuItem } from './CommandMenu';
 import { NOTES_IMAGES } from '../env';
+import { MicrosoftDocs } from './MicrosoftDocs';
+import { useLayoutLock } from '../canvas/layout-lock-store';
 
 interface HeaderProps {
   rightSlot?: React.ReactNode;
@@ -107,6 +109,7 @@ function BrandMark() {
 }
 
 export function Header({ rightSlot }: HeaderProps) {
+  const layoutLocked = useLayoutLock(state => state.locked);
   const title = useDiagramStore((s) => s.diagram.meta.title);
   const setTitle = useDiagramStore((s) => s.setTitle);
   const diagram = useDiagramStore((s) => s.diagram);
@@ -132,7 +135,7 @@ export function Header({ rightSlot }: HeaderProps) {
   return (
     <header
       className="nds-workspace-header flex items-center gap-3 px-4 border-b bg-white"
-      style={{ borderColor: 'var(--nds-border)', height: 56 }}
+      style={{ borderColor: 'var(--nds-border)' }}
     >
       <div className="flex items-center gap-2 pr-3 border-r shrink-0" style={{ borderColor: 'var(--nds-border)' }}>
         <BrandMark />
@@ -193,10 +196,12 @@ export function Header({ rightSlot }: HeaderProps) {
       </CommandMenu>
 
       <div className="nds-header-quick-actions">
-        <IconBtn onClick={undo} disabled={!canUndo} title={`${t('Undo')} (Ctrl+Z)`}>
+        <IconBtn onClick={undo} disabled={layoutLocked || !canUndo}
+          title={layoutLocked ? t('Unlock layout to undo or redo') : `${t('Undo')} (Ctrl+Z)`}>
           <ActionIcon kind="undo" />{t('Undo')}
         </IconBtn>
-        <IconBtn onClick={redo} disabled={!canRedo} title={`${t('Redo')} (Ctrl+Y)`}>
+        <IconBtn onClick={redo} disabled={layoutLocked || !canRedo}
+          title={layoutLocked ? t('Unlock layout to undo or redo') : `${t('Redo')} (Ctrl+Y)`}>
           <ActionIcon kind="redo" />{t('Redo')}
         </IconBtn>
         <IconBtn primary onClick={() => {
@@ -213,6 +218,8 @@ export function Header({ rightSlot }: HeaderProps) {
         <CommandMenuItem label="SVG" description={t('Scalable vector file')} title={t('Export the full diagram as SVG')} icon={<ActionIcon kind="svg" />} onClick={() => { void downloadImage('svg'); }} />
         {NOTES_IMAGES && <><div className="nds-menu-separator" /><div className="nds-menu-heading">{t('Capture to Notes')}</div><ScreenshotButton menuItem /></>}
       </CommandMenu>
+
+      <MicrosoftDocs />
 
       <div className="nds-header-utilities ml-auto flex items-center gap-2 shrink-0">
         <span data-nds-feedback-slot />

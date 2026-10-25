@@ -32,7 +32,7 @@ export interface RuntimeExtensions {
     install(bridge: NativeBridge & { smoothStep: typeof getSmoothStepPath }): void;
     defaults(): { data?: DiagramEdge['data'] };
     route(data: DiagramEdge['data'], options: Parameters<typeof getSmoothStepPath>[0]): ReturnType<typeof getSmoothStepPath>;
-    marker(data: DiagramEdge['data'], original: Edge['markerEnd']): Edge['markerEnd'];
+    marker(data: DiagramEdge['data'], original: Edge['markerEnd'], endpoint?: 'start' | 'end'): Edge['markerEnd'];
     panel(edge: DiagramEdge): React.ReactNode;
     dropHandles(
       target: BindTarget, point: Point, zoom: number, backwards: boolean,

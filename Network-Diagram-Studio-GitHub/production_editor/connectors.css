@@ -43,6 +43,20 @@
   outline: 2px solid var(--nds-accent, #0078d4);
   outline-offset: 2px;
 }
+.nds-connector-options-head {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.nds-connector-options-head button {
+  padding: 4px;
+}
+.nds-connector-options-head svg {
+  width: 18px;
+  flex-shrink: 0;
+}
+.nds-connector-options-head span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .nds-connector-hint {
   margin: 0;
   font-size: 11px;

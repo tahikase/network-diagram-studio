@@ -329,6 +329,12 @@ export const MAX_NOTE_TEXT_SIZE = 512;
 export const MAX_NOTE_TEXT_LENGTH = 2000;
 export const MAX_NOTE_SHAPES = 200;
 const noteFontSize = z.number().min(MIN_NOTE_TEXT_SIZE).max(MAX_NOTE_TEXT_SIZE).optional();
+const noteTextFormatting = {
+  textBold: shapeTextFields.textBold,
+  textColor: hexColor.optional(),
+  textAlign: shapeTextFields.textAlign,
+  textIndent: shapeTextFields.textIndent,
+};
 
 export const noteShapeSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -362,6 +368,7 @@ export const noteShapeSchema = z.discriminatedUnion('kind', [
     size: z.number().positive().max(400),
     fontSize: noteFontSize,
     width: z.number().positive().max(200),
+    ...noteTextFormatting,
   }),
   z.object({
     kind: z.literal('highlight'),
@@ -377,6 +384,7 @@ export const noteShapeSchema = z.discriminatedUnion('kind', [
     text: z.string().max(MAX_NOTE_TEXT_LENGTH),
     size: z.number().positive().max(400),
     fontSize: noteFontSize,
+    ...noteTextFormatting,
   }),
   z.object({
     kind: z.literal('counter'),

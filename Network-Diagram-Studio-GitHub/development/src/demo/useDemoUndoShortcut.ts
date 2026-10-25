@@ -33,6 +33,7 @@ import { useEffect } from 'react';
 import { useDiagramStore } from '../store/diagram-store';
 import { undoRouter } from '../store/undo-router';
 import { useTabsStore } from './tabs-store';
+import { layoutMovementBlocked } from '../canvas/layout-lock-store';
 
 function isTypingTarget(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
@@ -83,6 +84,10 @@ export function useDemoUndoShortcut() {
       const ctrl = e.ctrlKey || e.metaKey;
       if (!ctrl) return;
       const key = e.key.toLowerCase();
+      if ((key === 'z' || key === 'y') && layoutMovementBlocked()) {
+        e.preventDefault();
+        return;
+      }
 
       if (key === 'z' && !e.shiftKey) {
         e.preventDefault();

@@ -23,6 +23,18 @@
 
 import { INK_HEX } from '../theme/palette';
 import { MIN_FIT_PX } from '../model/text-metrics';
+import type { ShapeTextStyle } from '../model/shape-text';
+
+export type AnnotationTextStyle = Pick<ShapeTextStyle, 'textBold' | 'textColor' | 'textAlign' | 'textIndent'>;
+
+export function annotationTextStyle(s: AnnotationTextStyle): AnnotationTextStyle {
+  const style: AnnotationTextStyle = {};
+  if (s.textBold !== undefined) style.textBold = s.textBold;
+  if (s.textColor !== undefined) style.textColor = s.textColor;
+  if (s.textAlign !== undefined) style.textAlign = s.textAlign;
+  if (s.textIndent !== undefined) style.textIndent = s.textIndent;
+  return style;
+}
 
 export type ShapeKind =
   | 'arrow' | 'rect' | 'ellipse' | 'highlight' | 'text' | 'counter' | 'callout';
@@ -66,7 +78,7 @@ export interface EllipseShape extends ShapeBase {
  * white space and still name the thing it is about — which is the whole reason
  * to prefer it over a bare text label.
  */
-export interface CalloutShape extends ShapeBase {
+export interface CalloutShape extends ShapeBase, AnnotationTextStyle {
   kind: 'callout';
   x: number;
   y: number;
@@ -88,7 +100,7 @@ export interface HighlightShape extends ShapeBase {
   h: number;
 }
 
-export interface TextShape extends ShapeBase {
+export interface TextShape extends ShapeBase, AnnotationTextStyle {
   kind: 'text';
   x: number;
   y: number;
@@ -112,6 +124,14 @@ export type Shape =
 
 export function hasTextSize(s: Shape | undefined): s is TextShape | CounterShape | CalloutShape {
   return s?.kind === 'text' || s?.kind === 'counter' || s?.kind === 'callout';
+}
+
+export function hasTextFormatting(s: Shape | undefined): s is TextShape | CalloutShape {
+  return s?.kind === 'text' || s?.kind === 'callout';
+}
+
+export function annotationTextColor(s: AnnotationTextStyle & { kind: 'text' | 'callout'; color: string }): string {
+  return s.textColor ?? (s.kind === 'callout' ? isDark(s.color) ? '#0f172a' : '#ffffff' : s.color);
 }
 
 export function annotationTextSize(s: TextShape | CounterShape | CalloutShape): number {
@@ -182,7 +202,7 @@ export function boundsOf(s: Shape, ctx?: CanvasRenderingContext2D): Box {
       let wide = 0;
       if (ctx) {
         ctx.save();
-        ctx.font = textFont(size);
+        ctx.font = textFont(size, s.textBold);
         for (const ln of lines) wide = Math.max(wide, ctx.measureText(ln).width);
         ctx.restore();
       } else {
@@ -190,7 +210,8 @@ export function boundsOf(s: Shape, ctx?: CanvasRenderingContext2D): Box {
         // before the first paint.
         for (const ln of lines) wide = Math.max(wide, ln.length * size * 0.55);
       }
-      return { x: s.x, y: s.y, w: Math.max(wide, size), h: lines.length * size * 1.25 };
+      return { x: s.x, y: s.y, w: Math.max(wide, size) + (s.textIndent ?? 0) * size * 1.5,
+        h: lines.length * size * 1.25 };
     }
     case 'counter': {
       const r = s.size * 0.75;
@@ -385,8 +406,8 @@ export function resized(from: Shape, h: HandleId, x: number, y: number, square =
 // Painting
 // ---------------------------------------------------------------------------
 
-export function textFont(size: number): string {
-  return `600 ${size}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
+export function textFont(size: number, bold = false): string {
+  return `${bold ? 700 : 600} ${size}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
 }
 
 function paintArrow(ctx: CanvasRenderingContext2D, s: ArrowShape): void {
@@ -416,20 +437,25 @@ function paintArrow(ctx: CanvasRenderingContext2D, s: ArrowShape): void {
 
 function paintText(ctx: CanvasRenderingContext2D, s: TextShape): void {
   const size = annotationTextSize(s);
-  ctx.font = textFont(size);
+  const bounds = boundsOf(s, ctx), indent = (s.textIndent ?? 0) * size * 1.5;
+  const align = s.textAlign ?? 'left';
+  const x = s.x + indent + (bounds.w - indent) * (align === 'center' ? .5 : align === 'right' ? 1 : 0);
+  const ink = annotationTextColor(s);
+  ctx.font = textFont(size, s.textBold);
+  ctx.textAlign = align;
   ctx.textBaseline = 'top';
-  ctx.fillStyle = s.color;
+  ctx.fillStyle = ink;
   // A thin halo in the opposite luminance keeps a callout readable over both
   // a white card and a dark canvas without the user having to think about it.
-  ctx.strokeStyle = isDark(s.color) ? 'rgba(255,255,255,0.85)' : 'rgba(15,23,42,0.75)';
+  ctx.strokeStyle = isDark(ink) ? 'rgba(255,255,255,0.85)' : 'rgba(15,23,42,0.75)';
   ctx.lineWidth = Math.max(2, size * 0.08);
   ctx.lineJoin = 'round';
   const lines = s.text.split('\n');
   lines.forEach((ln, i) => {
     const y = s.y + i * size * 1.25;
     if (ln) {
-      ctx.strokeText(ln, s.x, y);
-      ctx.fillText(ln, s.x, y);
+      ctx.strokeText(ln, x, y);
+      ctx.fillText(ln, x, y);
     }
   });
 }
@@ -518,8 +544,9 @@ function calloutTextLayout(ctx: CanvasRenderingContext2D, s: CalloutShape) {
   const availableWidth = Math.max(0, s.w - pad * 2);
   const availableHeight = Math.max(0, s.h - pad * 2);
   const measure = (size: number) => {
-    ctx.font = textFont(size);
-    const lines = wrapText(ctx, s.text, availableWidth);
+    const indent = Math.min((s.textIndent ?? 0) * size * 1.5, Math.max(0, availableWidth - 1));
+    ctx.font = textFont(size, s.textBold);
+    const lines = wrapText(ctx, s.text, Math.max(0, availableWidth - indent));
     let ascent = size * 0.8, descent = size * 0.2, width = 0;
     for (const line of lines) {
       const m = ctx.measureText(line);
@@ -528,10 +555,10 @@ function calloutTextLayout(ctx: CanvasRenderingContext2D, s: CalloutShape) {
       descent = Math.max(descent, m.actualBoundingBoxDescent);
     }
     const step = Math.max(size * 1.22, ascent + descent);
-    return { size, lines, ascent, step, width, height: ascent + descent + (lines.length - 1) * step };
+    return { size, lines, ascent, step, width, indent, height: ascent + descent + (lines.length - 1) * step };
   };
   const fits = (layout: ReturnType<typeof measure>) =>
-    layout.width <= availableWidth && layout.height <= availableHeight;
+    layout.width + layout.indent <= availableWidth && layout.height <= availableHeight;
   const preferredSize = annotationTextSize(s);
   let layout = measure(preferredSize);
   if (!fits(layout)) {
@@ -558,14 +585,12 @@ function paintEllipse(ctx: CanvasRenderingContext2D, s: EllipseShape): void {
 /**
  * The bubble, its tail, and the text inside.
  *
- * Fill and ink are derived from the chosen colour rather than being separate
- * settings: a white border on a white bubble is invisible, and making the user
- * responsible for avoiding that is making them do the machine's job.
+ * Legacy ink follows the border colour. Explicit text colours keep a
+ * contrasting paper, so choosing White never makes the label disappear.
  */
 function paintCallout(ctx: CanvasRenderingContext2D, s: CalloutShape): void {
-  const light = !isDark(s.color);
-  const fill = light ? '#0f172a' : '#ffffff';
-  const ink = light ? '#ffffff' : '#0f172a';
+  const ink = annotationTextColor(s);
+  const fill = isDark(ink) ? '#ffffff' : '#0f172a';
   const r = Math.min(18, s.w / 3, s.h / 3);
   const half = Math.max(10, Math.min(Math.min(s.w, s.h) * 0.2, 34));
 
@@ -622,14 +647,18 @@ function paintCallout(ctx: CanvasRenderingContext2D, s: CalloutShape): void {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   const layout = calloutTextLayout(ctx, s);
-  ctx.font = textFont(layout.size);
+  ctx.font = textFont(layout.size, s.textBold);
+  const align = s.textAlign ?? 'center';
+  ctx.textAlign = align;
+  const x = s.x + layout.pad + layout.indent
+    + (layout.availableWidth - layout.indent) * (align === 'center' ? .5 : align === 'right' ? 1 : 0);
   const top = s.y + (s.h - layout.height) / 2 + layout.ascent;
   // A final guard for boxes too small even at the shared minimum font size.
   ctx.save();
   ctx.beginPath();
   ctx.rect(s.x + layout.pad, s.y + layout.pad, layout.availableWidth, layout.availableHeight);
   ctx.clip();
-  layout.lines.forEach((ln, i) => ctx.fillText(ln, s.x + s.w / 2, top + i * layout.step));
+  layout.lines.forEach((ln, i) => ctx.fillText(ln, x, top + i * layout.step));
   ctx.restore();
   ctx.textAlign = 'start';
   ctx.textBaseline = 'alphabetic';

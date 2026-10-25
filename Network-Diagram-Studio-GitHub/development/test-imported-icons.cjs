@@ -366,7 +366,7 @@ async function workflow() {
     const dropped = (await graph(page)).nodes.find(n => n.id !== first && n.id !== second);
     assert.equal(dropped.data.iconSize, 96, 'native drag and click use the same PNG default');
     assert.equal(await node(page, dropped.id).locator('.rounded-full svg').evaluate(el => getComputedStyle(el).width), '96px');
-    await page.locator('[data-nds-fullscreen]').focus();
+    await page.locator('[data-nds-menu-trigger="canvas-view"]').focus();
     await page.keyboard.press('Control+z');
     await page.waitForFunction(() => window.__nds_diagramStore.getState().diagram.nodes.length === 2);
     await page.waitForTimeout(500);

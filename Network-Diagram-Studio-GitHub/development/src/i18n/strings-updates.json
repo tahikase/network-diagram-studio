@@ -1,4 +1,319 @@
 {
+  "Find shape text and Azure references.": {
+    "ja": "図形内のテキストや Azure のリファレンスも検索できます。",
+    "zh": "查找形状文本和 Azure 参考文档。",
+    "es": "Busca texto de formas y referencias de Azure.",
+    "pt": "Encontre texto de formas e referências do Azure.",
+    "fr": "Retrouvez le texte des formes et les références Azure.",
+    "de": "Formtext und Azure-Referenzen finden.",
+    "ko": "도형 텍스트와 Azure 참조 문서를 찾아보세요."
+  },
+  "Find now searches editable text inside shapes, including multiple lines. Microsoft Docs includes Microsoft Learn guides, CLI, SDK and API references for Azure-focused searches.": {
+    "ja": "検索では、図形内の編集可能なテキストを複数行にわたって検索できます。Microsoft ドキュメントでは、Azure のキーワードで Microsoft Learn のガイド、CLI、SDK、API リファレンスも検索できます。",
+    "zh": "查找现在可搜索形状内可编辑的文本，包括多行文本。Microsoft 文档使用 Azure 相关关键词搜索 Microsoft Learn 的指南、CLI、SDK 和 API 参考。",
+    "es": "Buscar ahora encuentra texto editable dentro de las formas, incluso en varias líneas. Documentos de Microsoft incluye guías, CLI, SDK y referencias de API de Microsoft Learn para búsquedas de Azure.",
+    "pt": "Localizar agora pesquisa texto editável dentro de formas, incluindo várias linhas. Docs da Microsoft inclui guias, CLI, SDKs e referências de API do Microsoft Learn em pesquisas sobre o Azure.",
+    "fr": "Rechercher trouve désormais le texte modifiable des formes, même sur plusieurs lignes. Docs Microsoft inclut les guides, CLI, SDK et références API de Microsoft Learn pour les recherches Azure.",
+    "de": "Suchen findet jetzt bearbeitbaren Text in Formen, auch über mehrere Zeilen. Microsoft-Dokumente umfasst Microsoft Learn-Anleitungen, CLI, SDKs und API-Referenzen für Azure-Suchen.",
+    "ko": "찾기에서 여러 줄을 포함한 도형 안의 편집 가능한 텍스트를 검색할 수 있습니다. Microsoft 문서는 Azure 관련 검색에 Microsoft Learn의 가이드, CLI, SDK와 API 참조를 포함합니다."
+  },
+  "Find searched resource fields only; matching shape text was not listed.": {
+    "ja": "以前はリソースの項目のみが検索対象で、一致する図形内のテキストは結果に表示されませんでした。",
+    "zh": "此前查找仅搜索资源字段，不会列出匹配的形状文本。",
+    "es": "Buscar solo encontraba campos de recursos; el texto coincidente de las formas no aparecía.",
+    "pt": "Localizar pesquisava apenas campos de recursos; o texto correspondente das formas não era listado.",
+    "fr": "La recherche ne portait que sur les champs des ressources ; le texte correspondant des formes ne figurait pas dans les résultats.",
+    "de": "Suchen berücksichtigte nur Ressourcenfelder; passender Formtext wurde nicht aufgeführt.",
+    "ko": "이전에는 리소스 필드만 검색했으며, 일치하는 도형 텍스트는 결과에 표시되지 않았습니다."
+  },
+  "Shape text appears alongside resources. Select a match to center it without changing zoom.": {
+    "ja": "図形内のテキストもリソースと一緒に表示されます。結果を選ぶと、ズームを変えずに対象を中央に表示します。",
+    "zh": "形状文本与资源一起显示。选择匹配项即可将其居中显示，不改变缩放比例。",
+    "es": "El texto de las formas aparece junto a los recursos. Selecciona una coincidencia para centrarla sin cambiar el zoom.",
+    "pt": "O texto das formas aparece junto aos recursos. Selecione um resultado para centralizá-lo sem alterar o zoom.",
+    "fr": "Le texte des formes apparaît avec les ressources. Sélectionnez un résultat pour le centrer sans changer le zoom.",
+    "de": "Formtext wird neben Ressourcen angezeigt. Einen Treffer auswählen, um ihn ohne Zoomänderung zu zentrieren.",
+    "ko": "도형 텍스트가 리소스와 함께 표시됩니다. 결과를 선택하면 확대 수준을 바꾸지 않고 중앙에 표시합니다."
+  },
+  "Diagram search stays local. Docs needs internet and may include related Microsoft Learn articles.": {
+    "ja": "図の検索はローカルで行います。ドキュメント検索にはインターネット接続が必要で、関連する Microsoft Learn の記事が含まれる場合があります。",
+    "zh": "图表搜索在本地进行。文档搜索需要互联网连接，可能包含相关的 Microsoft Learn 文章。",
+    "es": "La búsqueda del diagrama es local. Los documentos requieren internet y pueden incluir artículos relacionados de Microsoft Learn.",
+    "pt": "A pesquisa no diagrama permanece local. A documentação requer internet e pode incluir artigos relacionados do Microsoft Learn.",
+    "fr": "La recherche dans le diagramme reste locale. Les documents nécessitent internet et peuvent inclure des articles Microsoft Learn connexes.",
+    "de": "Die Diagrammsuche bleibt lokal. Die Dokumentsuche benötigt Internet und kann verwandte Microsoft Learn-Artikel enthalten.",
+    "ko": "다이어그램 검색은 로컬에서 실행됩니다. 문서 검색에는 인터넷이 필요하며 관련 Microsoft Learn 문서가 포함될 수 있습니다."
+  },
+  "Focus on details, then return to your view.": {
+    "ja": "細部を確認した後、元の表示に戻れます。",
+    "zh": "聚焦细节后，返回原来的视图。",
+    "es": "Enfoca los detalles y vuelve a tu vista.",
+    "pt": "Veja os detalhes e volte à sua vista.",
+    "fr": "Examinez les détails, puis retrouvez votre vue.",
+    "de": "Details fokussieren und zur vorherigen Ansicht zurückkehren.",
+    "ko": "세부 사항을 확인한 뒤 이전 보기로 돌아가세요."
+  },
+  "A single View menu groups Fullscreen, Fit diagram, backgrounds and layout locking. After Focus selection, Back to previous view restores your earlier zoom and canvas position.": {
+    "ja": "表示メニューに全画面表示、図全体の表示、背景、レイアウトの固定をまとめました。選択範囲を表示した後は、「元の表示に戻る」で直前のズームと表示位置に戻れます。",
+    "zh": "视图菜单整合了全屏、适合整个图表、背景和布局锁定。聚焦所选对象后，点击「返回先前视图」即可恢复之前的缩放比例和画布位置。",
+    "es": "El menú Vista reúne pantalla completa, ajustar diagrama, fondos y bloqueo del diseño. Tras enfocar la selección, Volver a la vista anterior restaura el zoom y la posición del lienzo.",
+    "pt": "O menu Exibir reúne tela cheia, ajustar diagrama, fundos e bloqueio do layout. Após focar a seleção, Voltar à vista anterior restaura o zoom e a posição da tela.",
+    "fr": "Le menu Affichage regroupe le plein écran, l'ajustement du diagramme, les fonds et le verrouillage. Après avoir centré la sélection, Revenir à la vue précédente rétablit le zoom et la position du canevas.",
+    "de": "Das Menü Ansicht bündelt Vollbild, Diagramm einpassen, Hintergründe und Layoutsperre. Nach dem Fokussieren stellt Zur vorherigen Ansicht die vorherige Zoomstufe und Leinwandposition wieder her.",
+    "ko": "보기 메뉴에 전체 화면, 전체 다이어그램 보기, 배경과 레이아웃 잠금을 모았습니다. 선택 항목에 화면을 맞춘 뒤 이전 보기로 돌아가기를 누르면 이전 확대 수준과 캔버스 위치가 복원됩니다."
+  },
+  "Separate Fullscreen, Canvas and more buttons, without a direct return after Focus.": {
+    "ja": "全画面表示、キャンバス、その他のボタンが分かれており、選択範囲の表示後に直接戻る操作はありませんでした。",
+    "zh": "此前全屏、画布和更多选项使用独立按钮，聚焦后没有直接返回的操作。",
+    "es": "Había botones separados de pantalla completa, lienzo y más opciones, sin retorno directo tras enfocar.",
+    "pt": "Havia botões separados para tela cheia, tela e mais opções, sem retorno direto após focar.",
+    "fr": "Des boutons distincts pour le plein écran, le canevas et les options, sans retour direct après le centrage.",
+    "de": "Getrennte Schaltflächen für Vollbild, Leinwand und weitere Optionen, ohne direkte Rückkehr nach dem Fokussieren.",
+    "ko": "전체 화면, 캔버스와 추가 옵션 버튼이 분리되어 있었으며, 선택 항목에 맞춘 뒤 바로 돌아가는 기능이 없었습니다."
+  },
+  "Grouped View controls and Back to previous view after focusing.": {
+    "ja": "表示メニューに操作をまとめ、選択範囲の表示後に「元の表示に戻る」を表示します。",
+    "zh": "视图菜单整合相关操作，聚焦后显示「返回先前视图」。",
+    "es": "Controles agrupados en Vista y Volver a la vista anterior después de enfocar.",
+    "pt": "Controles agrupados em Exibir e Voltar à vista anterior após focar.",
+    "fr": "Les commandes sont regroupées dans Affichage, avec Revenir à la vue précédente après le centrage.",
+    "de": "Gebündelte Ansichtssteuerung und Zur vorherigen Ansicht nach dem Fokussieren.",
+    "ko": "보기 메뉴에 모인 컨트롤과 선택 항목에 맞춘 뒤 표시되는 이전 보기로 돌아가기입니다."
+  },
+  "Find stays visible. Back remains available after panning, zooming or clearing selection; diagram content is unchanged.": {
+    "ja": "検索は常に表示されます。画面移動、拡大・縮小、選択解除の後も元の表示に戻れます。図の内容は変更されません。",
+    "zh": "查找按钮始终可见。平移、缩放或清除选择后仍可返回，图表内容保持不变。",
+    "es": "Buscar permanece visible. Puedes volver tras desplazar, ampliar o quitar la selección; el contenido del diagrama no cambia.",
+    "pt": "Localizar permanece visível. Você pode voltar após mover a vista, usar o zoom ou limpar a seleção; o conteúdo do diagrama não muda.",
+    "fr": "Rechercher reste visible. Le retour reste disponible après déplacement, zoom ou désélection ; le contenu du diagramme ne change pas.",
+    "de": "Suchen bleibt sichtbar. Die Rückkehr bleibt nach Verschieben, Zoomen oder Aufheben der Auswahl verfügbar; der Diagramminhalt bleibt unverändert.",
+    "ko": "찾기는 계속 표시됩니다. 화면 이동, 확대·축소 또는 선택 해제 후에도 돌아갈 수 있으며 다이어그램 내용은 변경되지 않습니다."
+  },
+  "Find your resources and Azure docs.": {
+    "ja": "リソースと Azure のドキュメントを検索できます。",
+    "zh": "查找资源和 Azure 文档。",
+    "es": "Encuentra recursos y documentos de Azure.",
+    "pt": "Encontre recursos e documentos do Azure.",
+    "fr": "Retrouvez vos ressources et la documentation Azure.",
+    "de": "Ressourcen und Azure-Dokumentation finden.",
+    "ko": "리소스와 Azure 문서를 찾아보세요."
+  },
+  "Find resources by name or IP, focus selected objects and protect layouts from accidental moves. Microsoft Docs searches official Azure articles, with networking results first.": {
+    "ja": "名前や IP でリソースを検索し、選択範囲を見やすく表示できます。レイアウトを固定すると誤操作による移動を防げます。Microsoft ドキュメントでは Azure の公式記事を検索し、ネットワーク関連を先に表示します。",
+    "zh": "按名称或 IP 查找资源，聚焦所选对象，并防止意外移动布局。Microsoft 文档可搜索 Azure 官方文章，网络相关文章优先显示。",
+    "es": "Busca recursos por nombre o IP, enfoca la selección y evita movimientos accidentales. Documentos de Microsoft busca artículos oficiales de Azure y muestra primero los de redes.",
+    "pt": "Localize recursos por nome ou IP, foque os objetos selecionados e evite movimentos acidentais. Docs da Microsoft pesquisa artigos oficiais do Azure, priorizando os de rede.",
+    "fr": "Recherchez par nom ou IP, centrez les objets sélectionnés et évitez les déplacements accidentels. Docs Microsoft recherche les articles officiels Azure, en affichant ceux du réseau en premier.",
+    "de": "Ressourcen nach Name oder IP suchen, ausgewählte Objekte fokussieren und versehentliches Verschieben verhindern. Microsoft-Dokumente durchsucht offizielle Azure-Artikel und zeigt Netzwerkartikel zuerst.",
+    "ko": "이름이나 IP로 리소스를 찾고, 선택 항목에 화면을 맞추며, 실수로 레이아웃이 이동하는 것을 방지합니다. Microsoft 문서는 Azure 공식 문서를 검색하고 네트워킹 결과를 먼저 표시합니다."
+  },
+  "Canvas controls offered Fullscreen and background options.": {
+    "ja": "従来のキャンバス操作は、全画面表示と背景の切り替えでした。",
+    "zh": "此前画布控件提供全屏和背景选项。",
+    "es": "Los controles del lienzo ofrecían pantalla completa y opciones de fondo.",
+    "pt": "Os controles da tela ofereciam tela cheia e opções de fundo.",
+    "fr": "Les commandes du canevas proposaient le plein écran et les fonds.",
+    "de": "Die Leinwand bot Vollbild- und Hintergrundoptionen.",
+    "ko": "이전에는 전체 화면과 배경 옵션을 제공했습니다."
+  },
+  "Find, Focus selection, Lock layout and Microsoft Docs are available in the workspace.": {
+    "ja": "ワークスペースに検索、選択範囲の表示、レイアウトの固定、Microsoft ドキュメントを追加しました。",
+    "zh": "工作区新增查找、聚焦所选对象、锁定布局和 Microsoft 文档。",
+    "es": "El espacio de trabajo incluye Buscar, Enfocar selección, Bloquear diseño y Documentos de Microsoft.",
+    "pt": "O espaço de trabalho inclui Localizar, Focar seleção, Bloquear layout e Docs da Microsoft.",
+    "fr": "L'espace de travail propose Rechercher, Centrer la sélection, Verrouiller la disposition et Docs Microsoft.",
+    "de": "Der Arbeitsbereich bietet Suchen, Auswahl fokussieren, Layout sperren und Microsoft-Dokumente.",
+    "ko": "작업 영역에 찾기, 선택 항목에 맞추기, 레이아웃 잠금과 Microsoft 문서가 추가되었습니다."
+  },
+  "Pan and zoom while locked. Docs needs internet and sends only your search keywords, never your diagram.": {
+    "ja": "固定中も画面移動と拡大・縮小は可能です。ドキュメント検索にはインターネット接続が必要で、送信するのは検索キーワードのみです。図は送信しません。",
+    "zh": "锁定时仍可平移和缩放。文档搜索需要互联网，仅发送搜索关键词，绝不会发送图表。",
+    "es": "Puedes desplazar y ampliar con el diseño bloqueado. La búsqueda necesita internet y solo envía las palabras clave, nunca el diagrama.",
+    "pt": "Mova a vista e use o zoom com o layout bloqueado. A pesquisa requer internet e envia apenas palavras-chave, nunca o diagrama.",
+    "fr": "Déplacez la vue et zoomez même après verrouillage. La recherche nécessite internet et transmet uniquement vos mots-clés, jamais votre diagramme.",
+    "de": "Verschieben der Ansicht und Zoomen bleiben möglich. Die Dokumentsuche benötigt Internet und sendet nur Suchbegriffe, niemals das Diagramm.",
+    "ko": "잠금 중에도 화면 이동과 확대·축소가 가능합니다. 문서 검색은 인터넷이 필요하며 검색 키워드만 전송하고 다이어그램은 전송하지 않습니다."
+  },
+  "Keep your diagram in the foreground.": {
+    "ja": "図を背景よりも見やすくしました。",
+    "zh": "让图表比背景更醒目。",
+    "es": "El diagrama destaca sobre el fondo.",
+    "pt": "Seu diagrama em primeiro plano.",
+    "fr": "Votre diagramme au premier plan.",
+    "de": "Das Diagramm steht im Vordergrund.",
+    "ko": "다이어그램이 배경보다 더 잘 보입니다."
+  },
+  "Quieter Dots and Grid, solid resource cards and clearer text and default grey connectors make diagrams easier to read.": {
+    "ja": "DotsとGridを控えめにし、リソースカードの背景を不透明にしました。文字や既定のグレーの接続線も、より見やすくなりました。",
+    "zh": "更淡的 Dots 和 Grid、不透明的资源卡片，以及更清晰的文字和默认灰色连接线，让图表更易读。",
+    "es": "Dots y Grid más tenues, tarjetas opacas y texto y conectores grises predeterminados más claros facilitan la lectura.",
+    "pt": "Dots e Grid mais suaves, cartões opacos e texto e conectores cinza padrão mais nítidos facilitam a leitura.",
+    "fr": "Dots et Grid plus discrets, des cartes opaques et un texte et des connecteurs gris par défaut plus lisibles facilitent la lecture.",
+    "de": "Dezentere Dots und Grid, undurchsichtige Ressourcenkarten sowie besser lesbarer Text und graue Standardverbindungen erleichtern das Lesen.",
+    "ko": "Dots와 Grid를 더 연하게 하고 리소스 카드를 불투명하게 했습니다. 텍스트와 기본 회색 연결선도 더 선명해졌습니다."
+  },
+  "Grid showed through transparent resource cards behind the text.": {
+    "ja": "従来は透明なリソースカードを通して、文字の後ろにGridが表示されていました。",
+    "zh": "此前 Grid 会透过透明资源卡片显示在文字后面。",
+    "es": "Grid se veía detrás del texto a través de las tarjetas transparentes.",
+    "pt": "Grid aparecia atrás do texto através dos cartões transparentes.",
+    "fr": "Grid apparaissait derrière le texte à travers les cartes transparentes.",
+    "de": "Grid schien durch transparente Ressourcenkarten hinter dem Text durch.",
+    "ko": "이전에는 투명한 리소스 카드를 통해 텍스트 뒤에 Grid가 보였습니다."
+  },
+  "Solid cards and a lighter Grid put the diagram first.": {
+    "ja": "不透明なカードと控えめなGridで、図が見やすくなりました。",
+    "zh": "不透明卡片和更淡的 Grid 让图表更加醒目。",
+    "es": "Las tarjetas opacas y Grid más tenue hacen que el diagrama destaque.",
+    "pt": "Cartões opacos e Grid mais suave destacam o diagrama.",
+    "fr": "Des cartes opaques et un Grid plus discret mettent le diagramme en valeur.",
+    "de": "Undurchsichtige Karten und ein dezenteres Grid rücken das Diagramm in den Vordergrund.",
+    "ko": "불투명한 카드와 더 연한 Grid로 다이어그램이 더 잘 보입니다."
+  },
+  "Blank, custom colors, text sizes, positions and snapping stay unchanged.": {
+    "ja": "Blank、指定した色、文字サイズ、配置、スナップ動作は変更されません。",
+    "zh": "Blank、自定义颜色、字号、位置和吸附行为保持不变。",
+    "es": "Blank, los colores personalizados, tamaños de texto, posiciones y ajustes de alineación no cambian.",
+    "pt": "Blank, cores personalizadas, tamanhos de texto, posições e encaixe permanecem inalterados.",
+    "fr": "Blank, les couleurs personnalisées, les tailles de texte, les positions et l'alignement automatique restent inchangés.",
+    "de": "Blank, eigene Farben, Textgrößen, Positionen und Einrasten bleiben unverändert.",
+    "ko": "Blank, 사용자 지정 색상, 텍스트 크기, 위치와 스냅 동작은 변경되지 않습니다."
+  },
+  "Format text in screenshots.": {
+    "ja": "スクリーンショットの文字を書式設定できます。",
+    "zh": "设置截图中的文字格式。",
+    "es": "Da formato al texto de las capturas.",
+    "pt": "Formate o texto nas capturas de tela.",
+    "fr": "Mettez en forme le texte des captures.",
+    "de": "Text in Screenshots formatieren.",
+    "ko": "스크린샷의 텍스트 서식을 지정하세요."
+  },
+  "Select a callout or text label to use size, bold, alignment, indent and text colors in the floating toolbar.": {
+    "ja": "吹き出しやテキストを選ぶと、フローティングツールバーで文字サイズ、太字、配置、インデント、文字色を変更できます。",
+    "zh": "选择气泡或文字标签，即可在浮动工具栏中调整字号、粗体、对齐、缩进和文字颜色。",
+    "es": "Selecciona un globo o texto para cambiar el tamaño, la negrita, la alineación, la sangría y los colores en la barra flotante.",
+    "pt": "Selecione um balão ou texto para ajustar tamanho, negrito, alinhamento, recuo e cores na barra flutuante.",
+    "fr": "Sélectionnez une bulle ou un texte pour régler la taille, le gras, l'alignement, le retrait et les couleurs dans la barre flottante.",
+    "de": "Sprechblase oder Text auswählen, um Schriftgröße, Fettdruck, Ausrichtung, Einzug und Textfarben in der schwebenden Leiste zu ändern.",
+    "ko": "말풍선이나 텍스트를 선택하면 플로팅 도구 모음에서 크기, 굵게, 정렬, 들여쓰기와 텍스트 색상을 변경할 수 있습니다."
+  },
+  "Screenshot callouts had fixed centered text and no formatting toolbar.": {
+    "ja": "従来の吹き出しは中央揃えで固定され、書式ツールバーはありませんでした。",
+    "zh": "此前截图气泡中的文字固定居中，没有格式工具栏。",
+    "es": "Los globos de las capturas tenían texto centrado fijo y no incluían una barra de formato.",
+    "pt": "Os balões das capturas tinham texto centralizado fixo e não incluíam uma barra de formatação.",
+    "fr": "Les bulles des captures avaient un texte toujours centré, sans barre de mise en forme.",
+    "de": "Screenshot-Sprechblasen hatten fest zentrierten Text und keine Formatierungsleiste.",
+    "ko": "이전 스크린샷 말풍선의 텍스트는 가운데 정렬로 고정되어 있었고 서식 도구 모음이 없었습니다."
+  },
+  "Bold and left, center or right alignment above the selected callout.": {
+    "ja": "選択した吹き出しの上に、太字と左揃え・中央揃え・右揃えの設定を表示します。",
+    "zh": "在所选气泡上方设置粗体以及左对齐、居中或右对齐。",
+    "es": "Negrita y alineación izquierda, centrada o derecha sobre el globo seleccionado.",
+    "pt": "Negrito e alinhamento à esquerda, ao centro ou à direita acima do balão selecionado.",
+    "fr": "Gras et alignement à gauche, au centre ou à droite au-dessus de la bulle sélectionnée.",
+    "de": "Fettdruck und Links-, Mittel- oder Rechtsausrichtung über der ausgewählten Sprechblase.",
+    "ko": "선택한 말풍선 위에 굵게와 왼쪽, 가운데, 오른쪽 정렬 설정을 표시합니다."
+  },
+  "Formatting stays editable in Notes and JSON. PNG and Copy use the same appearance; the toolbar is never included.": {
+    "ja": "書式はNotesやJSONに保存され、後から変更できます。PNG保存やコピーにも同じ見た目が反映され、ツールバーは含まれません。",
+    "zh": "格式保存在 Notes 和 JSON 中，可继续编辑。PNG 和复制保持相同外观，且不包含工具栏。",
+    "es": "El formato sigue siendo editable en Notes y JSON. PNG y Copiar mantienen la misma apariencia sin incluir la barra.",
+    "pt": "A formatação continua editável em Notes e JSON. PNG e Copiar mantêm a mesma aparência sem incluir a barra.",
+    "fr": "La mise en forme reste modifiable dans Notes et JSON. PNG et Copier conservent le même rendu, sans la barre.",
+    "de": "Die Formatierung bleibt in Notes und JSON bearbeitbar. PNG und Kopieren übernehmen das gleiche Aussehen, ohne die Symbolleiste.",
+    "ko": "서식은 Notes와 JSON에 저장되어 계속 편집할 수 있습니다. PNG와 복사에도 같은 모양이 반영되며 도구 모음은 포함되지 않습니다."
+  },
+  "Add people and an office to your diagram.": {
+    "ja": "図にユーザーとオフィスを追加できます。",
+    "zh": "为图表添加用户和办公楼。",
+    "es": "Añade personas y una oficina al diagrama.",
+    "pt": "Adicione pessoas e um escritório ao diagrama.",
+    "fr": "Ajoutez des personnes et un bureau au diagramme.",
+    "de": "Personen und ein Büro zum Diagramm hinzufügen.",
+    "ko": "다이어그램에 사용자와 사무실을 추가하세요."
+  },
+  "Users and Office building are now in Shapes, after Database. Click a tile or drag it onto the canvas.": {
+    "ja": "ShapesのDatabaseの後ろにUsersとOffice buildingを追加しました。タイルをクリックするか、キャンバスへドラッグして配置できます。",
+    "zh": "Shapes 中的 Database 后面新增了 Users 和 Office building。点击图块或将其拖到画布上即可添加。",
+    "es": "Users y Office building están en Shapes, después de Database. Haz clic en una ficha o arrástrala al lienzo.",
+    "pt": "Users e Office building estão em Shapes, após Database. Clique em um bloco ou arraste-o para a tela.",
+    "fr": "Users et Office building figurent dans Shapes, après Database. Cliquez sur une vignette ou faites-la glisser sur le canevas.",
+    "de": "Users und Office building stehen unter Shapes hinter Database. Eine Kachel anklicken oder auf die Zeichenfläche ziehen.",
+    "ko": "Shapes의 Database 뒤에 Users와 Office building이 추가되었습니다. 타일을 클릭하거나 캔버스로 끌어 놓으세요."
+  },
+  "Shapes before the Users and Office building tiles": {
+    "ja": "UsersとOffice buildingを追加する前のShapes",
+    "zh": "添加 Users 和 Office building 图块之前的 Shapes",
+    "es": "Shapes antes de añadir Users y Office building",
+    "pt": "Shapes antes de adicionar Users e Office building",
+    "fr": "Shapes avant l'ajout de Users et Office building",
+    "de": "Shapes vor dem Hinzufügen von Users und Office building",
+    "ko": "Users 및 Office building 타일 추가 전 Shapes"
+  },
+  "The Users and Office building Shapes in black and white.": {
+    "ja": "UsersとOffice buildingの図形を白黒で表示しています。",
+    "zh": "黑白样式的 Users 和 Office building 形状。",
+    "es": "Las formas Users y Office building en blanco y negro.",
+    "pt": "As formas Users e Office building em preto e branco.",
+    "fr": "Les formes Users et Office building en noir et blanc.",
+    "de": "Die Formen Users und Office building in Schwarz-Weiß.",
+    "ko": "흑백으로 표시된 Users 및 Office building 도형."
+  },
+  "Move, resize, rotate and connect these image shapes. Their artwork stays inside saved JSON and image exports; no download or sign-in is needed.": {
+    "ja": "画像の図形は移動、サイズ変更、回転、接続ができます。画像はJSONや画像出力に含まれるため、別途ダウンロードやサインインは不要です。",
+    "zh": "这些图像形状可以移动、调整大小、旋转和连接。图像包含在保存的 JSON 和导出的图片中，无需另行下载或登录。",
+    "es": "Mueve, redimensiona, gira y conecta estas formas de imagen. Las imágenes se incluyen en el JSON guardado y las exportaciones; no necesitas descargarlas ni iniciar sesión.",
+    "pt": "Mova, redimensione, gire e conecte essas formas de imagem. As imagens ficam no JSON salvo e nas exportações; não é necessário baixá-las nem entrar em uma conta.",
+    "fr": "Déplacez, redimensionnez, faites pivoter et reliez ces formes d'image. Leurs images sont incluses dans le JSON enregistré et les exports ; aucun téléchargement ni connexion n'est nécessaire.",
+    "de": "Diese Bildformen lassen sich verschieben, skalieren, drehen und verbinden. Die Grafiken bleiben in gespeicherten JSON-Dateien und Bildexporten enthalten; kein Download oder Anmelden erforderlich.",
+    "ko": "이미지 도형을 이동하고 크기를 조정하며 회전하거나 연결할 수 있습니다. 이미지는 저장된 JSON과 내보낸 이미지에 포함되므로 별도 다운로드나 로그인이 필요 없습니다."
+  },
+  "Connect with arrows at both ends.": {
+    "ja": "接続線の両端に矢印を付けられます。",
+    "zh": "在连接线的两端添加箭头。",
+    "es": "Conecta con flechas en ambos extremos.",
+    "pt": "Conecte com setas nas duas pontas.",
+    "fr": "Reliez avec des flèches aux deux extrémités.",
+    "de": "Verbindungen mit Pfeilen an beiden Enden.",
+    "ko": "연결선 양쪽 끝에 화살표를 표시하세요."
+  },
+  "Select Both beside Line and Arrow in the Connector controls. Use two-headed connections with Straight or Bent routing.": {
+    "ja": "接続線の設定で「線」「矢印」の横にある「両矢印」を選べます。直線と折れ線のどちらでも、両端に矢印を表示できます。",
+    "zh": "在连接线控件中，选择“线条”和“箭头”旁的“双向”。直线和折线都可在两端显示箭头。",
+    "es": "Selecciona Ambas junto a Línea y Flecha en los controles del conector. Usa flechas en ambos extremos con un recorrido recto o angular.",
+    "pt": "Selecione Ambas ao lado de Linha e Seta nos controles do conector. Use setas nas duas pontas com trajeto reto ou angular.",
+    "fr": "Sélectionnez Double à côté de Ligne et Flèche dans les commandes du connecteur. Les tracés droits ou coudés peuvent afficher des flèches aux deux extrémités.",
+    "de": "Wählen Sie Beide neben Linie und Pfeil in den Verbindungseinstellungen. Pfeile an beiden Enden sind bei geradem und abgewinkeltem Verlauf möglich.",
+    "ko": "연결선 설정에서 선과 화살표 옆의 양방향을 선택하세요. 직선과 꺾은선 모두 양쪽 끝에 화살표를 표시할 수 있습니다."
+  },
+  "One-ended arrow above the Line and Arrow controls": {
+    "ja": "片側だけの矢印と、その下の「線」「矢印」の設定",
+    "zh": "上方为单向箭头，下方为“线条”和“箭头”控件",
+    "es": "Flecha en un extremo sobre los controles Línea y Flecha",
+    "pt": "Seta em uma ponta acima dos controles Linha e Seta",
+    "fr": "Flèche à une extrémité au-dessus des commandes Ligne et Flèche",
+    "de": "Einseitiger Pfeil über den Einstellungen Linie und Pfeil",
+    "ko": "위는 단방향 화살표, 아래는 선 및 화살표 설정"
+  },
+  "Arrowheads at both ends above the selected Both control": {
+    "ja": "両端の矢印と、その下の選択済みの「両矢印」",
+    "zh": "上方为双向箭头，下方已选择“双向”控件",
+    "es": "Flechas en ambos extremos sobre el control Ambas seleccionado",
+    "pt": "Setas nas duas pontas acima do controle Ambas selecionado",
+    "fr": "Flèches aux deux extrémités au-dessus de la commande Double sélectionnée",
+    "de": "Pfeile an beiden Enden über der ausgewählten Einstellung Beide",
+    "ko": "위는 양방향 화살표, 아래는 선택된 양방향 설정"
+  },
+  "Existing diagrams keep their connector style. Your choice also applies to new connections in this session and is saved with each connection.": {
+    "ja": "既存の図の接続線のスタイルは変わりません。選んだ設定は、このセッションで新しく作る接続線にも適用され、各接続線と一緒に保存されます。",
+    "zh": "现有图表保留原来的连接线样式。所选设置也会应用于本次会话中新建的连接线，并随每条连接线保存。",
+    "es": "Los diagramas existentes conservan su estilo de conector. La elección también se aplica a las nuevas conexiones de esta sesión y se guarda con cada conexión.",
+    "pt": "Os diagramas existentes mantêm o estilo dos conectores. A escolha também se aplica às novas conexões desta sessão e é salva com cada conexão.",
+    "fr": "Les diagrammes existants conservent leur style de connecteur. Votre choix s'applique aussi aux nouvelles connexions de cette session et est enregistré avec chaque connexion.",
+    "de": "Vorhandene Diagramme behalten ihren Verbindungsstil. Ihre Auswahl gilt auch für neue Verbindungen in dieser Sitzung und wird mit jeder Verbindung gespeichert.",
+    "ko": "기존 다이어그램의 연결선 스타일은 유지됩니다. 선택한 설정은 현재 세션에서 새로 만드는 연결선에도 적용되며 각 연결선과 함께 저장됩니다."
+  },
   "Same-size Grid and Dots at every zoom.": {
     "ja": "ズームしてもグリッドとドットの大きさを一定に。",
     "zh": "网格和圆点在任何缩放级别保持相同大小。",

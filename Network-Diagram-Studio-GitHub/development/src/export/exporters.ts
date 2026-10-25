@@ -128,6 +128,7 @@ async function withHiddenOverlays<T>(fn: () => Promise<T>): Promise<T> {
   // engineer's markup.
   const selectorsToHide = [
     '.react-flow__controls',
+    '[data-nds-canvas-view-controls]',
     '[data-nds-fullscreen]',
     '[data-nds-annotation-toolbar]',
     '[data-nds-tabbar]',

@@ -23,6 +23,7 @@ import {
   useStyleDropdownKey,
 } from './ShapeStyleDropdown';
 import { useT } from '../i18n/useT';
+import { useLayoutLock } from '../canvas/layout-lock-store';
 
 function ToolBtn({
   tool,
@@ -117,6 +118,7 @@ const UndoIcon = () => (
 
 export function AnnotationToolbar() {
   const t = useT();
+  const layoutLocked = useLayoutLock(state => state.locked);
   const tool = useAnnotationStore((s) => s.tool);
   const color = useAnnotationStore((s) => s.color);
   const setTool = useAnnotationStore((s) => s.setTool);
@@ -207,8 +209,9 @@ export function AnnotationToolbar() {
       <button
         type="button"
         onClick={undo}
-        disabled={undoLen === 0}
-        title={`${t('Undo annotation (Ctrl+Z)')} — ${undoLen} ${undoLen === 1 ? t('action left') : t('actions left')}`}
+        disabled={layoutLocked || undoLen === 0}
+        title={layoutLocked ? t('Unlock layout to undo or redo')
+          : `${t('Undo annotation (Ctrl+Z)')} — ${undoLen} ${undoLen === 1 ? t('action left') : t('actions left')}`}
         aria-label={t('Undo annotation')}
         data-nds-annotation-undo="1"
         className="w-8 h-8 flex items-center justify-center rounded-md border bg-white text-slate-700 border-slate-300 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white"

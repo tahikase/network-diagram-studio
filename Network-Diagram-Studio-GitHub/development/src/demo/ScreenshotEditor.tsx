@@ -22,6 +22,8 @@ import { copyPngToClipboard, useImagesUi } from './notes-images';
 import { saveEdited } from './notes-image-insert';
 import { PEN_COLORS } from '../theme/palette';
 import { MAX_NOTE_SHAPES, MAX_NOTE_TEXT_LENGTH, MAX_NOTE_TEXT_SIZE, MIN_NOTE_TEXT_SIZE } from '../model/schema';
+import type { ShapeTextStyle } from '../model/shape-text';
+import { ShapeTextToolbar } from './ShapeTextToolbar';
 import './screenshot-editor.css';
 import {
   DEFAULT_COLOR,
@@ -30,11 +32,14 @@ import {
   THICKNESS,
   canvasOf,
   annotationTextSize,
+  annotationTextStyle,
+  annotationTextColor,
   cropScene,
   decodeToCanvas,
   handleAt,
   hitTest,
   hasTextSize,
+  hasTextFormatting,
   isBoxy,
   isDark,
   normBox,
@@ -52,6 +57,7 @@ import {
   type HandleId,
   type Shape,
   type SizeKey,
+  type AnnotationTextStyle,
 } from './screenshot-annot';
 
 interface Snapshot {
@@ -69,6 +75,11 @@ interface TextDraft {
   fontSize?: number;
   width: number;
   color: string;
+  style: AnnotationTextStyle;
+}
+
+function isTextControl(target: EventTarget | null): boolean {
+  return target instanceof Element && !!target.closest('[data-nds-shot-text-options], [data-nds-shot-formatting]');
 }
 
 /** Tools that are drawn by dragging a box rather than placed by a click. */
@@ -95,7 +106,7 @@ const TOOL_HINTS: Record<EditorTool, string> = {
   arrow: 'Drag an arrow. Hold Shift to snap to 45-degree angles.',
   rect: 'Drag a rectangle. Hold Shift to draw a square.',
   ellipse: 'Drag an ellipse. Hold Shift to draw a circle.',
-  callout: 'Drag a callout, then type. Select it to change Text size, move its pointer or resize its box.',
+  callout: 'Drag a callout, then type. Select it to format text, move its pointer or resize its box.',
   highlight: 'Drag a yellow highlight. The image underneath stays visible.',
   text: 'Click to add text. Enter finishes; double-click a label to edit.',
   counter: 'Click to add the next numbered step.',
@@ -180,6 +191,8 @@ export function ScreenshotEditor() {
   const [typing, setTyping] = useState<TextDraft | null>(null);
   const [fontInput, setFontInput] = useState('');
   const [fontInvalid, setFontInvalid] = useState(false);
+  const [textToolbarHeight, setTextToolbarHeight] = useState(46);
+  const [textToolbarPosition, setTextToolbarPosition] = useState({ left: 8, top: 8 });
 
   const past = useRef<Snapshot[]>([]);
   const future = useRef<Snapshot[]>([]);
@@ -195,6 +208,30 @@ export function ScreenshotEditor() {
   const fontValue = typing ? typing.fontSize ?? typing.size
     : hasTextSize(selectedShape) ? annotationTextSize(selectedShape) : null;
   const fontTarget = typing ? `draft-${typing.id ?? 'new'}` : hasTextSize(selectedShape) ? selectedShape.id : null;
+  const textStyle = typing?.style ?? (hasTextFormatting(selectedShape) ? annotationTextStyle(selectedShape) : null);
+  const textColor = typing
+    ? annotationTextColor({ ...typing.style, kind: typing.box ? 'callout' : 'text', color: typing.color })
+    : hasTextFormatting(selectedShape) ? annotationTextColor(selectedShape) : color;
+  const textToolbarWidth = Math.max(0, Math.min(500, viewport.w - 16));
+
+  const positionTextToolbar = useCallback(() => {
+    const cv = canvasRef.current, view = wrapRef.current;
+    if (!cv || !view) return;
+    const box = typing ? typing.box ?? { x: typing.x, y: typing.y, w: 140 / scale,
+      h: Math.max(28 / scale, typing.value.split('\n').length * (typing.fontSize ?? typing.size) * 1.3) }
+      : hasTextFormatting(selectedShape) ? boundsOf(selectedShape, cv.getContext('2d') ?? undefined) : null;
+    if (!box) return;
+    const image = cv.getBoundingClientRect(), area = view.getBoundingClientRect();
+    const center = image.left - area.left + (box.x + box.w / 2) * scale;
+    const above = image.top - area.top + box.y * scale - textToolbarHeight - 8;
+    const below = image.top - area.top + (box.y + box.h) * scale + 8;
+    const left = Math.max(8, Math.min(viewport.w - textToolbarWidth - 8, center - textToolbarWidth / 2));
+    const top = Math.max(8, Math.min(viewport.h - textToolbarHeight - 8,
+      above >= 8 ? above : below + textToolbarHeight <= viewport.h - 8 ? below : above));
+    setTextToolbarPosition(current => current.left === left && current.top === top ? current : { left, top });
+  }, [typing, selectedShape, scale, viewport, textToolbarHeight, textToolbarWidth]);
+
+  useLayoutEffect(positionTextToolbar, [positionTextToolbar]);
 
   useEffect(() => {
     if (lastFontTarget.current !== fontTarget || document.activeElement !== fontRef.current) {
@@ -414,6 +451,19 @@ export function ScreenshotEditor() {
     return true;
   }, [typing, selectedShape, push, flash, t, fontTarget]);
 
+  const applyTextFormatting = (patch: Partial<ShapeTextStyle>) => {
+    if (patch.textSize !== undefined) { applyTextSize(patch.textSize); return; }
+    const style = annotationTextStyle(patch);
+    if (typing) {
+      setTyping(current => current ? { ...current, style: { ...current.style, ...style } } : current);
+    } else if (hasTextFormatting(selectedShape)) {
+      const next = { ...selectedShape, ...style };
+      if (JSON.stringify(next) === JSON.stringify(selectedShape)) return;
+      push();
+      setShapes(list => list.map(shape => shape.id === selectedShape.id ? next : shape));
+    }
+  };
+
   const canAdd = useCallback(() => {
     if (shapes.length < MAX_NOTE_SHAPES) return true;
     flash(t('This screenshot has 200 annotations. Delete one before adding another.'));
@@ -478,7 +528,7 @@ export function ScreenshotEditor() {
     if (ty.id) {
       const next = text ? shapes.map(s => {
         if (s.id !== ty.id || (s.kind !== 'text' && s.kind !== 'callout')) return s;
-        const updated = { ...s, text, size: ty.size, color: ty.color };
+        const updated = { ...s, ...ty.style, text, size: ty.size, color: ty.color };
         if (updated.kind === 'callout') updated.width = ty.width;
         if (ty.fontSize === undefined) delete updated.fontSize;
         else updated.fontSize = ty.fontSize;
@@ -503,14 +553,14 @@ export function ScreenshotEditor() {
         {
           id: shapeId(), kind: 'callout', ...b,
           tx: b.x + b.w / 2, ty: ty0,
-          text, color: ty.color, size: ty.size, width: ty.width, ...customFont,
+          text, color: ty.color, size: ty.size, width: ty.width, ...customFont, ...ty.style,
         },
       ]);
       return true;
     }
     setShapes((list) => [
       ...list,
-      { id: shapeId(), kind: 'text', x: ty.x, y: ty.y, text, color: ty.color, size: ty.size, ...customFont },
+      { id: shapeId(), kind: 'text', x: ty.x, y: ty.y, text, color: ty.color, size: ty.size, ...customFont, ...ty.style },
     ]);
     return true;
   }, [typing, fontInvalid, flash, t, canAdd, shapes, push, base, fontTarget]);
@@ -526,7 +576,8 @@ export function ScreenshotEditor() {
     const previous = shapes.find(s => s.id === typing.id);
     return !!previous && (previous.kind === 'text' || previous.kind === 'callout') &&
       (previous.text !== typing.value || previous.size !== typing.size ||
-       previous.fontSize !== typing.fontSize || previous.color !== typing.color);
+       previous.fontSize !== typing.fontSize || previous.color !== typing.color ||
+       JSON.stringify(annotationTextStyle(previous)) !== JSON.stringify(typing.style));
   }, [base, caption, shapes, fontValue, fontInput, typing]);
 
   const requestClose = useCallback(() => {
@@ -610,10 +661,11 @@ export function ScreenshotEditor() {
       if (hit?.kind === 'text' || hit?.kind === 'callout') {
         setSelected(hit.id);
         setTyping({ x: hit.x, y: hit.y, id: hit.id, value: hit.text, box: hit.kind === 'callout' ? hit : null,
-          size: hit.size, fontSize: hit.fontSize, color: hit.color, width: hit.kind === 'callout' ? hit.width : THICKNESS[sizeKey] });
+          size: hit.size, fontSize: hit.fontSize, color: hit.color, style: annotationTextStyle(hit),
+          width: hit.kind === 'callout' ? hit.width : THICKNESS[sizeKey] });
       } else {
         setTyping({ x: p.x, y: p.y, id: null, value: '', box: null,
-          size: FONT_SIZE[sizeKey], color, width: THICKNESS[sizeKey] });
+          size: FONT_SIZE[sizeKey], color, width: THICKNESS[sizeKey], style: {} });
       }
       return;
     }
@@ -717,7 +769,7 @@ export function ScreenshotEditor() {
       // No shape yet — an empty bubble is not worth undoing, so the text is
       // collected first and the shape created on commit.
       setTyping({ x: box.x, y: box.y, id: null, value: '', box,
-        size: FONT_SIZE[sizeKey], color, width: THICKNESS[sizeKey] });
+        size: FONT_SIZE[sizeKey], color, width: THICKNESS[sizeKey], style: {} });
       return;
     }
 
@@ -752,12 +804,12 @@ export function ScreenshotEditor() {
       setTool('select');
       setSelected(hit.id);
       setTyping({ x: hit.x, y: hit.y, id: hit.id, value: hit.text, box: null,
-        size: hit.size, fontSize: hit.fontSize, color: hit.color, width: THICKNESS[sizeKey] });
+        size: hit.size, fontSize: hit.fontSize, color: hit.color, width: THICKNESS[sizeKey], style: annotationTextStyle(hit) });
     } else if (hit?.kind === 'callout') {
       setTool('select');
       setSelected(hit.id);
       setTyping({ x: hit.x, y: hit.y, id: hit.id, value: hit.text, box: hit,
-        size: hit.size, fontSize: hit.fontSize, color: hit.color, width: hit.width });
+        size: hit.size, fontSize: hit.fontSize, color: hit.color, width: hit.width, style: annotationTextStyle(hit) });
     }
   };
 
@@ -841,7 +893,7 @@ export function ScreenshotEditor() {
     if (!editing) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.isComposing || e.keyCode === 229) return;
-      const inField = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]');
+      const inField = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"], [data-nds-shot-formatting]');
       if (inField) return;
       const key = e.key.toLowerCase(), control = e.ctrlKey || e.metaKey;
       if (e.key === 'Escape') {
@@ -900,6 +952,13 @@ export function ScreenshotEditor() {
   void historyRev; // re-render hook for the two refs above
 
   const sizeKeys: SizeKey[] = ['sm', 'md', 'lg'];
+  const finishTextControls = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!typing || event.relatedTarget === textRef.current || isTextControl(event.relatedTarget)) return;
+    const value = fontRef.current?.valueAsNumber;
+    if ((fontEdited.current || fontInvalid) &&
+        (value === undefined || !Number.isFinite(value) || value < MIN_NOTE_TEXT_SIZE || value > MAX_NOTE_TEXT_SIZE)) return;
+    commitTyping();
+  };
 
   return (
     <div
@@ -1005,14 +1064,7 @@ export function ScreenshotEditor() {
         </div>
 
         <div className="nds-shot-text-options" data-nds-shot-text-options role="group" aria-label={t('Selected text size')}
-          onBlur={event => {
-            if (!typing || event.relatedTarget === textRef.current ||
-                (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) return;
-            const value = fontRef.current?.valueAsNumber;
-            if ((fontEdited.current || fontInvalid) &&
-                (value === undefined || !Number.isFinite(value) || value < MIN_NOTE_TEXT_SIZE || value > MAX_NOTE_TEXT_SIZE)) return;
-            commitTyping();
-          }}>
+          onBlur={finishTextControls}>
           <label htmlFor="nds-shot-font-size">{t('Text size')}</label>
           <button type="button" data-nds-shot-text-smaller disabled={fontValue === null || fontValue <= MIN_NOTE_TEXT_SIZE}
             aria-label={t('Decrease text size')}
@@ -1053,7 +1105,8 @@ export function ScreenshotEditor() {
           </span>
         </div>
 
-        <div ref={wrapRef} className="nds-shot-viewport" data-nds-shot-viewport>
+        <div className="nds-shot-workspace">
+        <div ref={wrapRef} className="nds-shot-viewport" data-nds-shot-viewport onScroll={positionTextToolbar}>
           {base && (
             <div className="nds-shot-board" style={{ width: Math.max(viewport.w, base.width * scale + 48), height: Math.max(viewport.h, base.height * scale + 48) }}>
             <div className="nds-shot-stage" style={{ width: base.width * scale, height: base.height * scale }}>
@@ -1086,7 +1139,7 @@ export function ScreenshotEditor() {
                   maxLength={MAX_NOTE_TEXT_LENGTH}
                   aria-label={t('Annotation text')}
                   onBlur={event => {
-                    if (event.relatedTarget instanceof Element && event.relatedTarget.closest('[data-nds-shot-text-options]')) return;
+                    if (isTextControl(event.relatedTarget)) return;
                     commitTyping();
                   }}
                   onKeyDown={(e) => {
@@ -1106,19 +1159,33 @@ export function ScreenshotEditor() {
                     height: typing.box
                       ? typing.box.h * scale
                       : Math.max(28, (typing.value.split('\n').length) * (typing.fontSize ?? typing.size) * scale * 1.3),
-                    color: typing.box ? (isDark(typing.color) ? '#0f172a' : '#ffffff') : typing.color,
-                    background: isDark(typing.color) ? '#fffffff5' : '#0f172af5',
+                    color: textColor,
+                    background: isDark(textColor) ? '#fffffff5' : '#0f172af5',
                     fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
                     fontSize: Math.max(12, (typing.fontSize ?? typing.size) * scale),
-                    fontWeight: 600,
+                    fontWeight: typing.style.textBold ? 700 : 600,
                     lineHeight: 1.25,
-                    textAlign: typing.box ? 'center' : 'start',
+                    textAlign: typing.style.textAlign ?? (typing.box ? 'center' : 'left'),
+                    paddingLeft: (typing.style.textIndent ?? 0) * 1.5 * Math.max(12, (typing.fontSize ?? typing.size) * scale) + 4,
                   }}
                 />
               )}
             </div>
             </div>
           )}
+        </div>
+        {textStyle && textToolbarWidth > 0 && (
+          <div data-nds-shot-formatting className="nds-shot-formatting" onBlur={finishTextControls}
+            style={{ ...textToolbarPosition, width: textToolbarWidth }}>
+            <ShapeTextToolbar shape={{ ...textStyle, color: typing?.color ?? selectedShape?.color ?? color,
+              textSize: fontValue ?? FONT_SIZE[sizeKey], textColor,
+              textAlign: textStyle.textAlign ?? ((typing ? typing.box !== null : selectedShape?.kind === 'callout') ? 'center' : 'left') }}
+              onChange={applyTextFormatting} allowParagraphSpacing={false}
+              focusText={() => (typing ? textRef.current : canvasRef.current)?.focus({ preventScroll: true })}
+              onHeightChange={setTextToolbarHeight} spaceAbove={Math.max(0, textToolbarPosition.top - 8)}
+              spaceBelow={Math.max(0, viewport.h - textToolbarPosition.top - textToolbarHeight - 8)} />
+          </div>
+        )}
         </div>
 
         <div className="nds-shot-actions">

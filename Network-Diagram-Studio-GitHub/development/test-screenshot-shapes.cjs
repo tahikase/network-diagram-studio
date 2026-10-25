@@ -6,7 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const { clickHeaderAction } = require('./test-header-menu-helper.cjs');
-const { SHAPE_TILES } = require('./test-networking-palette.cjs');
+const { SHAPE_TILES, IMAGE_SHAPES } = require('./test-networking-palette.cjs');
 
 const editorTextOnly = process.argv.includes('--editor-text');
 const editorControlsOnly = process.argv.includes('--editor-controls');
@@ -31,7 +31,7 @@ function recordEditorText() {
   CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...args) {
     if (this.canvas.hasAttribute('data-nds-shot-canvas')) {
       const m = this.measureText(text);
-      window.__shotTextDraws.push({ text, font: this.font,
+      window.__shotTextDraws.push({ text, font: this.font, align: this.textAlign, ink: this.fillStyle, x, y,
         left: x - m.actualBoundingBoxLeft, right: x + m.actualBoundingBoxRight,
         top: y - m.actualBoundingBoxAscent, bottom: y + m.actualBoundingBoxDescent });
     }
@@ -86,7 +86,7 @@ async function verify(entry, index) {
         const height = Math.min(canvas.height - y, Math.max(1, Math.round(region.height * sy)));
         if (width < 1 || height < 1) throw new Error('The pixel test sampled outside the captured bitmap.');
         const pixels = ctx.getImageData(x, y, width, height).data;
-        let magenta = 0, green = 0, blue = 0, yellow = 0, paleInk = 0;
+        let magenta = 0, green = 0, blue = 0, yellow = 0, paleInk = 0, picture = 0;
         const rgb = [0, 0, 0];
         for (let i = 0; i < pixels.length; i += 4) {
           const [r, g, b, a] = pixels.subarray(i, i + 4);
@@ -96,9 +96,10 @@ async function verify(entry, index) {
           if (b > 140 && r < 100 && b - g > 35) blue++;
           if (r > 170 && g > 100 && b < 100 && g - b > 40) yellow++;
           if (r > 200 && g > 210 && b > 220) paleInk++;
+          if (r < 70 && g < 70 && b < 70 && Math.max(r, g, b) - Math.min(r, g, b) < 3) picture++;
           if (region.kind === 'background') { rgb[0] += r; rgb[1] += g; rgb[2] += b; }
         }
-        return { id: region.id, kind: region.kind, magenta, green, blue, yellow, paleInk,
+        return { id: region.id, kind: region.kind, magenta, green, blue, yellow, paleInk, picture,
           rgb: rgb.map(sum => sum / (width * height)), area: width * height };
       });
     }, { png, regions, crop });
@@ -169,6 +170,7 @@ async function verify(entry, index) {
     }, empty);
     const cells = SHAPE_TILES.map((variant, i) => ({
       id: variant, x: 50 + (i % 6) * 185, y: 110 + Math.floor(i / 6) * 155, w: 160, h: 125,
+      kind: IMAGE_SHAPES.includes(variant) ? 'picture' : undefined,
     }));
     for (const variant of SHAPE_TILES) {
       await page.locator(`[data-nds-accordion-section="shapes"] [data-nds-shape-variant="${variant}"]`).click();
@@ -263,7 +265,7 @@ async function verify(entry, index) {
       tabs.updateShapes(tabs.activeTab().shapes.map(shape => ({ ...shape, color: '#0f172a', textColor: '#0f172a' })));
     });
     await settle();
-    await capture('dark-default-ink', cells.map(cell => ({ ...cell, kind: 'paleInk' })));
+    await capture('dark-default-ink', cells.map(cell => ({ ...cell, kind: cell.kind === 'picture' ? 'picture' : 'paleInk' })));
     await page.locator('[data-nds-shot-cancel]').click();
     await page.evaluate(shapes => window.__nds_tabsStore.getState().updateShapes(shapes), shapes);
     await page.evaluate(() => window.__nds_themeStore.getState().setPref('light'));
@@ -280,13 +282,22 @@ async function verify(entry, index) {
     const onlyShapes = await snapshot();
     await page.evaluate(diagram => window.__nds_diagramStore.getState().loadDiagram({ ...diagram, nodes: [], edges: [] }, { relayout: false }), onlyShapes.diagram);
     await settle();
+    const vectorCells = cells.filter(cell => cell.kind !== 'picture');
+    assert.equal(vectorCells.length, 24, 'The extension-independent scenario keeps every original vector shape');
     await page.evaluate(() => {
+      const tabs = window.__nds_tabsStore.getState();
+      tabs.updateShapes(tabs.activeTab().shapes.filter(shape => !shape.canvasImage));
       window.__shotImageExtension = window.ndsCanvasImages;
       delete window.ndsCanvasImages;
     });
-    await capture('shapes-only-without-image-extension', cells);
+    await settle();
+    await capture('shapes-only-without-image-extension', vectorCells);
     await page.locator('[data-nds-shot-cancel]').click();
-    await page.evaluate(() => { window.ndsCanvasImages = window.__shotImageExtension; });
+    await page.evaluate(shapes => {
+      window.ndsCanvasImages = window.__shotImageExtension;
+      window.__nds_tabsStore.getState().updateShapes(shapes);
+    }, shapes);
+    await settle();
     const one = cells.find(cell => cell.id === 'geom-brick-wall');
     const [roi] = await screenRegions([one]);
     const cropped = await capture('brick-wall-region', [one], {
@@ -437,6 +448,13 @@ async function verifyEditorText(entry, index) {
    await page.waitForTimeout(100);
    await contained('redo-resize');
    await page.locator('[data-nds-shot-cancel]').click();
+   await open({ ...callout, text: 'Confirm the next hop\n' + 'AzureRoute'.repeat(12) + ' 👨‍👩‍👧‍👦 e\u0301',
+     size: 56, textBold: true, textAlign: 'right', textIndent: 2 });
+   const formatted = await contained('bold-right-indent');
+   assert.match(formatted.draws[0].font, /^(?:700|bold) /);
+   assert(formatted.draws.every(draw => draw.align === 'right'));
+   assert.equal(formatted.shape.size, 56, 'Formatted fitting preserves the preferred font size');
+   await page.locator('[data-nds-shot-cancel]').click();
    await open({ ...callout, text: 'First line\n\n接続先の確認'.repeat(5) +
      '\nhttps://example.invalid/very-long-identifier-without-breaks\n👨‍👩‍👧‍👦'.repeat(4) + ' e\u0301'.repeat(8),
    w: 300, h: 160, size: 56 });
@@ -539,6 +557,7 @@ async function verifyEditorControls(entry, index) {
   const editor = page.locator('[data-nds-shot-editor]');
   const font = page.locator('[data-nds-shot-text-size]');
   const input = page.locator('[data-nds-shot-text]');
+  const formatting = editor.locator('[data-nds-shot-formatting]');
   const callout = { id: 'font-callout', kind: 'callout', x: 110, y: 70, w: 340, h: 116,
     tx: 330, ty: 250, text: 'Check the route', size: 24, width: 4, color: '#dc2626' };
   const text = { id: 'font-text', kind: 'text', x: 600, y: 80, text: 'VM', size: 24, color: '#dc2626' };
@@ -590,6 +609,14 @@ async function verifyEditorControls(entry, index) {
   }
   async function textSize(value) {
     await font.fill(String(value)); await font.press('Enter'); await settle();
+  }
+  async function align(value) {
+    await formatting.locator('[data-nds-text-align-trigger]').click();
+    await formatting.locator(`[data-nds-text-align="${value}"]`).click();
+    await settle();
+  }
+  async function draw(label) {
+    return page.evaluate(label => window.__shotTextDraws.find(draw => draw.text === label), label);
   }
   async function save(action, name) {
     const destination = path.join(temp, name);
@@ -669,6 +696,9 @@ async function verifyEditorControls(entry, index) {
     await page.locator('[data-nds-shot-size="md"]').click();
     assert.deepEqual((await shapes())[0], { ...callout, size: 36, width: 8 }, 'S/M/L removes the independent font override');
     await page.locator('[data-nds-shot-size="sm"]').click();
+    // Let the preset reset render before filling the same previous custom value.
+    await page.waitForFunction(size =>
+      document.querySelector('[data-nds-shot-text-size]').valueAsNumber === size, callout.size);
     await textSize(32.5);
     await canvas.focus();
     await page.keyboard.press('Control+d'); await settle();
@@ -750,12 +780,93 @@ async function verifyEditorControls(entry, index) {
     await input.fill(`Re-edited ${draft}`); await input.press('Enter'); await settle();
     assert.deepEqual((await shapes()).at(-1), { ...committed, text: `Re-edited ${draft}` }, 'Re-editing preserves the actual style, not the current preset');
 
+    await select(callout.id);
+    await formatting.waitFor();
+    await formatting.locator('[data-nds-text-size]').selectOption('24'); await settle();
+    assert.equal(await font.inputValue(), '24', 'Both size controls address the same annotation');
+    assert.equal((await shapes())[0].fontSize, 24);
+    const beforeMenuKeys = await shapes();
+    await formatting.locator('[data-nds-text-align-trigger]').click();
+    await formatting.locator('[data-nds-text-align="center"]').press('ArrowDown');
+    assert.equal(await formatting.locator('[data-nds-text-align="right"]').evaluate(element => element === document.activeElement), true);
+    assert.deepEqual(await shapes(), beforeMenuKeys, 'Alignment menu keys never nudge the annotation');
+    await page.keyboard.press('Escape');
+    const positions = [];
+    for (const value of ['left', 'center', 'right']) {
+      await align(value);
+      const glyph = await draw(callout.text);
+      assert.equal(glyph.align, value);
+      positions.push(glyph.left);
+      assert(glyph.left >= callout.x + 2 && glyph.right <= callout.x + callout.w - 2);
+    }
+    assert(positions[0] < positions[1] && positions[1] < positions[2], 'Left, center and right move the actual painted glyphs');
+    const beforeBold = await shapes();
+    await formatting.locator('[data-nds-text-bold]').click(); await settle();
+    assert.equal((await shapes())[0].textBold, true);
+    assert.match((await draw(callout.text)).font, /^(?:700|bold) /, 'Bold changes the shared Canvas renderer, not just the button');
+    const bold = await shapes();
+    await canvas.focus(); await page.keyboard.press('Control+z'); await settle();
+    assert.deepEqual(await shapes(), beforeBold, 'Formatting has its own Undo step');
+    await page.keyboard.press('Control+y'); await settle();
+    assert.deepEqual(await shapes(), bold);
+    await select(callout.id); await align('left');
+    const unindented = await draw(callout.text);
+    await formatting.locator('[data-nds-text-indent-increase]').click(); await settle();
+    assert(Math.abs((await draw(callout.text)).x - unindented.x - 36) < .01, 'Indent uses the same 1.5em step as the canvas toolbar');
+    await formatting.locator('[data-nds-text-indent-decrease]').click(); await settle();
+    assert.equal((await draw(callout.text)).x, unindented.x);
+    await formatting.locator('[data-nds-text-indent-increase]').click();
+    await formatting.locator('[data-nds-text-color="blue"]').click(); await settle();
+    assert.equal((await draw(callout.text)).ink, '#0078d4');
+    const formatted = { ...callout, fontSize: 24, textAlign: 'left', textBold: true, textIndent: 1, textColor: '#0078d4' };
+    assert.deepEqual((await shapes())[0], formatted, 'Text formatting preserves bubble geometry, pointer and border color');
+    const p = await point(280, 130);
+    await page.mouse.dblclick(p.x, p.y);
+    await input.waitFor();
+    assert.equal(await input.evaluate(element => getComputedStyle(element).fontWeight), '700');
+    assert.equal(await input.evaluate(element => getComputedStyle(element).textAlign), 'left');
+    await formatting.locator('[data-nds-text-bold]').click();
+    await align('right');
+    await formatting.locator('[data-nds-text-size]').selectOption('32'); await settle();
+    assert.equal(await input.isVisible(), true, 'The floating toolbar keeps a text draft open');
+    assert.deepEqual((await shapes())[0], formatted, 'Draft formatting is not committed early');
+    await input.press('Escape'); await settle();
+    assert.deepEqual((await shapes())[0], formatted, 'Escape cancels draft formatting as well as draft text');
+    await page.mouse.dblclick(p.x, p.y);
+    await input.waitFor();
+    await formatting.locator('[data-nds-text-bold]').click();
+    await align('right');
+    await formatting.locator('[data-nds-text-size]').selectOption('32');
+    await input.press('Enter'); await settle();
+    const committedFormat = { ...formatted, textBold: false, textAlign: 'right', fontSize: 32 };
+    assert.deepEqual((await shapes())[0], committedFormat);
+    await canvas.focus(); await page.keyboard.press('Control+z'); await settle();
+    assert.deepEqual((await shapes())[0], formatted, 'A combined text-formatting draft is one Undo step');
+    await page.keyboard.press('Control+y'); await settle();
+    assert.deepEqual((await shapes())[0], committedFormat);
+    await page.locator('[data-nds-shot-tool="text"]').click(); await clickPoint(text.x + 5, text.y + 5);
+    await input.fill('Routes\nVM'); await input.press('Enter'); await settle();
+    await formatting.locator('[data-nds-text-size]').selectOption('32');
+    await formatting.locator('[data-nds-text-bold]').click();
+    await align('right');
+    await formatting.locator('[data-nds-text-indent-increase]').click(); await settle();
+    const routes = await draw('Routes'), vm = await draw('VM');
+    assert.equal(routes.align, 'right'); assert.equal(vm.align, 'right');
+    assert(Math.abs(routes.right - vm.right) < 3, 'Multiline text aligns inside its measured box');
+    assert.equal((await shapes())[1].textBold, true);
+    assert.equal((await shapes())[1].textIndent, 1);
+    await page.locator('[data-nds-shot-tool="select"]').click();
+    await clickPoint(text.x + 50, text.y + 45);
+    assert.equal(await page.evaluate(() => window.__nds_shot.selected), text.id, 'Formatted text remains selectable from its new bounds');
+
     const edited = await shapes();
     await page.locator('[data-nds-shot-tool="arrow"]').click(); await settle();
     const preview = await png();
+    await select(callout.id);
+    assert.equal(await formatting.isVisible(), true);
     await canvas.focus();
     const savedPng = await save(() => page.keyboard.press('Control+s'), 'controls.png');
-    assert.equal(`data:image/png;base64,${savedPng.toString('base64')}`, preview, 'PNG output exactly matches the preview without handles');
+    assert.equal(`data:image/png;base64,${savedPng.toString('base64')}`, preview, 'PNG retains formatting but excludes the visible floating toolbar and handles');
     await page.evaluate(() => {
       Object.defineProperty(navigator.clipboard, 'write', { configurable: true, value: async items => {
         const blob = await items[0].getType('image/png');
@@ -778,7 +889,7 @@ async function verifyEditorControls(entry, index) {
     });
     assert.deepEqual(stored.shapes, edited); assert.equal(stored.png, preview);
     const json = await save(() => page.getByRole('button', { name: 'Save JSON', exact: true }).click(), 'controls.json');
-    assert.deepEqual(JSON.parse(json).images[0].shapes, edited, 'JSON keeps all independent fonts and text longer than 400 characters');
+    assert.deepEqual(JSON.parse(json).images[0].shapes, edited, 'JSON keeps alignment, bold, text color, indent, independent fonts and full editable text');
     const chooser = page.waitForEvent('filechooser');
     await clickHeaderAction(page, 'Load JSON'); await (await chooser).setFiles(path.join(temp, 'controls.json'));
     await page.waitForFunction(() => window.__nds_tabsStore.getState().activeTab().images.some(image => image.id === 'editorcontrols'));
@@ -804,6 +915,19 @@ async function verifyEditorControls(entry, index) {
     assert.deepEqual((await shapes())[0], callout, 'Unchanged draft text size does not create a redundant override');
     assert.equal(await page.locator('[data-nds-shot-undo]').isEnabled(), false, 'A no-op text edit has no Undo frame');
     await closeClean();
+    await open([callout]);
+    await page.locator('[data-nds-shot-tool="text"]').click(); await clickPoint(280, 130);
+    const dirtyDraft = () => page.evaluate(() => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event); return event.defaultPrevented;
+    });
+    assert.equal(await dirtyDraft(), false, 'An unchanged active draft is clean');
+    await formatting.locator('[data-nds-text-bold]').click(); await settle();
+    assert.deepEqual(await shapes(), [callout]);
+    assert.equal(await dirtyDraft(), true, 'Formatting-only drafts trigger unsaved-edit protection before committing');
+    await input.press('Escape'); await settle();
+    assert.equal(await dirtyDraft(), false);
+    await closeClean();
     await open([{ ...callout, size: 6, text: 'Legacy small text' }]);
     await page.locator('[data-nds-shot-tool="text"]').click(); await clickPoint(280, 130);
     await input.fill('Legacy text still edits'); await font.focus();
@@ -816,10 +940,19 @@ async function verifyEditorControls(entry, index) {
 
     await open([callout], 1600, 1000);
     const unchanged = await shapes();
+    await select(callout.id);
+    const floatingFit = await formatting.boundingBox();
     const fittedWidth = (await canvas.boundingBox()).width;
     assert(fittedWidth < 1600);
     await canvas.focus(); await page.keyboard.press('Control+1'); await settle();
     assert.equal((await canvas.boundingBox()).width, 1600);
+    const floatingActual = await formatting.boundingBox();
+    assert(Math.abs(floatingActual.x - floatingFit.x) > 1 || Math.abs(floatingActual.y - floatingFit.y) > 1,
+      'The floating toolbar follows the annotation when zoom changes');
+    const viewBounds = await page.locator('[data-nds-shot-viewport]').boundingBox();
+    assert(floatingActual.x >= viewBounds.x && floatingActual.x + floatingActual.width <= viewBounds.x + viewBounds.width &&
+      floatingActual.y >= viewBounds.y && floatingActual.y + floatingActual.height <= viewBounds.y + viewBounds.height,
+    'The floating toolbar remains reachable when its annotation scrolls out of view');
     await page.keyboard.press('+'); await settle();
     const zoomed = (await canvas.boundingBox()).width;
     assert(zoomed > 1600);
@@ -834,6 +967,9 @@ async function verifyEditorControls(entry, index) {
     assert((await view.evaluate(element => element.scrollLeft)) > beforePan, 'Space-drag pans the zoomed image');
     await page.keyboard.press('Control+0'); await settle();
     assert(Math.abs((await canvas.boundingBox()).width - fittedWidth) < 1);
+    const floatingRestored = await formatting.boundingBox();
+    assert(Math.abs(floatingRestored.x - floatingFit.x) < 1 && Math.abs(floatingRestored.y - floatingFit.y) < 1,
+      'Fit restores the toolbar beside the annotation after zooming and panning');
     assert.deepEqual(await shapes(), unchanged, 'View controls never rewrite annotations');
     await closeClean();
 
@@ -875,6 +1011,15 @@ async function verifyEditorControls(entry, index) {
       await open([{ ...callout, fontSize: 32.5 }]); await select(callout.id);
       const bounds = await editor.boundingBox();
       assert(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= width);
+      const floating = await formatting.boundingBox();
+      assert(floating.x >= 0 && floating.x + floating.width <= width && floating.y >= 0 && floating.y + floating.height <= 900,
+        `${language}: the floating text toolbar remains within the viewport`);
+      await formatting.locator('[data-nds-text-align-trigger]').click();
+      const menu = formatting.getByRole('menu');
+      const menuBox = await menu.boundingBox();
+      assert(menuBox.x >= 0 && menuBox.x + menuBox.width <= width && menuBox.y >= 0 && menuBox.y + menuBox.height <= 900);
+      if (language !== 'en') assert.notEqual(await formatting.locator('[data-nds-text-bold]').getAttribute('aria-label'), 'Bold');
+      await menu.press('Escape');
       for (const control of ['savefile', 'copy', 'insert', 'cancel']) {
         const box = await page.locator(`[data-nds-shot-${control}]`).boundingBox();
         assert(box.x >= 0 && box.x + box.width <= width && box.y + box.height <= 900,
@@ -890,7 +1035,7 @@ async function verifyEditorControls(entry, index) {
     assert.deepEqual(errors, [], 'No Screenshot controls runtime errors');
     assert.deepEqual(network, [], 'The editor never requests remote content');
     if (!local) assert.equal(digest(fs.readFileSync(entry)), hash, 'The tested bundle remains unchanged');
-    console.log(`PASS ${local ? 'development preview' : path.basename(entry)}: Screenshot controls; font-only geometry, numeric limits/precision, draft/IME/editing, presets, contained steps, duplicate/nudge, keyboard isolation, pointer cancellation, exact PNG/Copy/Notes, JSON/recovery, Fit/100%/zoom/pan, draw/blur/crop/Undo, discard protection and responsive localized themes`);
+    console.log(`PASS ${local ? 'development preview' : path.basename(entry)}: Screenshot controls; floating alignment/bold/indent/colors, draft formatting/Undo, font-only geometry, numeric limits/precision, IME/editing, presets, contained steps, duplicate/nudge, keyboard isolation, pointer cancellation, exact PNG/Copy/Notes, JSON/recovery, Fit/100%/zoom/pan, draw/blur/crop/Undo, discard protection and responsive localized themes`);
   } finally {
     for (const file of downloads) if (fs.existsSync(file)) fs.unlinkSync(file);
     fs.rmdirSync(temp);

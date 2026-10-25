@@ -12,7 +12,9 @@ async function clickHeaderAction(page, action) {
     await page.getByRole('button', { name: action, exact: true }).click();
     return;
   }
-  await openHeaderMenu(page, ['PNG', 'SVG', 'Screenshot'].includes(action) ? 'export' : 'file');
+  const menu = ['PNG', 'SVG', 'Screenshot'].includes(action) ? 'export'
+    : ['Fullscreen', 'Exit fullscreen', 'Fit diagram'].includes(action) ? 'canvas-view' : 'file';
+  await openHeaderMenu(page, menu);
   const item = action === 'Import ARM' ? page.locator('#nds-arm-open')
     : page.getByRole('menuitem', { name: action, exact: true });
   await item.click();

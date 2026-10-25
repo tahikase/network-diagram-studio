@@ -18,6 +18,8 @@
 import type { Point, Shape } from './tabs-store';
 import { buildDefaultShapeAt } from './ShapeOverlay';
 import { DEFAULT_SHAPE_TEXT_PX, useAnnotationStore } from './annotation-store';
+import usersImage from './shape-images/users.png?inline';
+import officeBuildingImage from './shape-images/office-building.png?inline';
 
 export type ShapeCategory =
   | 'arrow'
@@ -364,6 +366,22 @@ export const SHAPE_PRESETS: readonly ShapePreset[] = [
       size: { w: size.w, h: size.h },
     }),
   ),
+  {
+    variant: 'icon-users',
+    label: 'Users',
+    category: 'network',
+    baseKind: 'shape-rect',
+    overrides: { canvasImage: usersImage, width: 0, fill: 'none', corner: 'sharp' },
+    size: { w: 180, h: 180 },
+  },
+  {
+    variant: 'icon-office-building',
+    label: 'Office building',
+    category: 'network',
+    baseKind: 'shape-rect',
+    overrides: { canvasImage: officeBuildingImage, width: 0, fill: 'none', corner: 'sharp' },
+    size: { w: 180, h: 180 },
+  },
 ];
 
 /**
@@ -382,6 +400,7 @@ const NETWORKING_SHAPE_VARIANTS: ReadonlySet<string> = new Set([
   'ellipse', 'circle', 'ellipse-filled', 'callout',
   'geom-cloud', 'geom-speech', 'geom-actor', 'geom-terminator', 'geom-sequential-data',
   'geom-arrow-right', 'geom-arrow-quad', 'geom-brick-wall', 'geom-database',
+  'icon-users', 'icon-office-building',
 ]);
 
 /** One creation catalogue shared by Shapes, global search and Favorites. */
@@ -395,7 +414,7 @@ export function isPaletteShapeVariant(variant: string): boolean {
   return PALETTE_SHAPE_VARIANTS.has(variant);
 }
 
-/** The picker and search offer the same 24 unique creation presets. */
+/** The picker and search offer the same 26 unique creation presets. */
 export const SHAPE_TILE_PRESETS = PALETTE_SHAPE_PRESETS;
 
 /**

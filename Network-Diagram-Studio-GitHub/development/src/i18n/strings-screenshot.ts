@@ -83,14 +83,14 @@ const rows: Record<string, Translations> = {
     'Tracez une ellipse. Maintenez Maj pour un cercle.', 'Eine Ellipse ziehen. Mit Umschalt einen Kreis zeichnen.',
     '끌어서 타원을 그리세요. Shift를 누르면 원이 됩니다.',
   ],
-  'Drag a callout, then type. Select it to change Text size, move its pointer or resize its box.': [
-    'ドラッグで吹き出しを作り、入力します。選択すると文字サイズ、指示先、枠のサイズを変更できます。',
-    '拖动创建气泡后输入文字。选中后可更改文字大小、移动指针或调整边框。',
-    'Arrastra un globo y escribe. Selecciónalo para cambiar el texto, mover su punta o ajustar su cuadro.',
-    'Arraste um balão e digite. Selecione-o para mudar o texto, mover a ponta ou redimensionar a caixa.',
-    'Tracez une bulle, puis saisissez le texte. Sélectionnez-la pour régler le texte, sa pointe ou sa taille.',
-    'Eine Sprechblase ziehen und tippen. Auswählen, um Schriftgröße, Zeiger oder Rahmen zu ändern.',
-    '끌어서 말풍선을 만든 후 입력하세요. 선택하면 텍스트 크기, 포인터 위치, 상자 크기를 바꿀 수 있습니다.',
+  'Drag a callout, then type. Select it to format text, move its pointer or resize its box.': [
+    'ドラッグで吹き出しを作り、入力します。選択すると文字の書式、指示先、枠のサイズを変更できます。',
+    '拖动创建气泡后输入文字。选中后可设置文字格式、移动指针或调整边框。',
+    'Arrastra un globo y escribe. Selecciónalo para dar formato al texto, mover su punta o ajustar su cuadro.',
+    'Arraste um balão e digite. Selecione-o para formatar o texto, mover a ponta ou redimensionar a caixa.',
+    'Tracez une bulle, puis saisissez le texte. Sélectionnez-la pour mettre le texte en forme, déplacer sa pointe ou la redimensionner.',
+    'Eine Sprechblase ziehen und tippen. Auswählen, um Text zu formatieren, den Zeiger zu verschieben oder den Rahmen zu ändern.',
+    '끌어서 말풍선을 만든 후 입력하세요. 선택하면 텍스트 서식, 포인터 위치, 상자 크기를 바꿀 수 있습니다.',
   ],
   'Drag a yellow highlight. The image underneath stays visible.': [
     'ドラッグで黄色く強調します。下の画像も見えます。', '拖动绘制黄色高亮。下方图像仍可见。',

@@ -119,7 +119,7 @@ async function verify(entry, index) {
     assert(actual.cards.every(z => z > actual.edges && z < actual.labels), 'Cards shield lines; labels stay above cards');
   }
   async function shortcut(keys) {
-    await page.locator('[data-nds-fullscreen]').focus();
+    await page.locator('[data-nds-menu-trigger="canvas-view"]').focus();
     await page.keyboard.press(keys);
     await settle();
   }

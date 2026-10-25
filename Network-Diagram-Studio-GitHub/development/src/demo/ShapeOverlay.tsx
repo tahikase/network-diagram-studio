@@ -48,6 +48,7 @@ import {
 } from './tabs-store';
 import { undoRouter } from '../store/undo-router';
 import { useDiagramStore } from '../store/diagram-store';
+import { layoutMovementBlocked, useLayoutLock } from '../canvas/layout-lock-store';
 import {
   BIND_SLACK_PX,
   buildBindTargets,
@@ -1017,6 +1018,7 @@ function ShapeInlineEditor({
   const canvasHeight = useStore(state => state.height);
   const toolbarWidth = Math.max(160, Math.min(500, canvasWidth - 16));
   const [toolbarHeight, setToolbarHeight] = useState(toolbarWidth < 486 ? 86 : 46);
+  const [toolbarTop, setToolbarTop] = useState(8);
 
   // Position depends on shape kind.
   let ex = 0,
@@ -1062,10 +1064,36 @@ function ShapeInlineEditor({
   const screenX = Math.max(8, Math.min(canvasWidth - toolbarWidth - 8, cx * zoom + viewport[0] - toolbarWidth / 2));
   const aboveY = (cy - rotatedHeight / 2) * zoom + viewport[1] - toolbarHeight - 8;
   const belowY = (cy + rotatedHeight / 2) * zoom + viewport[1] + 8;
-  const screenY = Math.max(8, Math.min(canvasHeight - toolbarHeight - 8,
-    aboveY >= 8 ? aboveY : belowY + toolbarHeight <= canvasHeight - 8 ? belowY : aboveY));
+  const minimumY = Math.min(toolbarTop, Math.max(8, canvasHeight - toolbarHeight - 8));
+  const screenY = Math.max(minimumY, Math.min(canvasHeight - toolbarHeight - 8,
+    aboveY >= minimumY ? aboveY : belowY + toolbarHeight <= canvasHeight - 8 ? belowY : aboveY));
   const tx = (screenX - viewport[0]) * uiScale;
   const ty = (screenY - viewport[1]) * uiScale;
+
+  useLayoutEffect(() => {
+    const overlay = groupRef.current?.closest('[data-nds-shape-overlay]');
+    const host = overlay?.closest('[data-nds-fullscreen-target]');
+    if (!overlay || !host) return;
+    const chrome = host.querySelectorAll<HTMLElement>('[data-nds-canvas-view-controls], [data-nds-annotation-toolbar]');
+    const measure = () => {
+      const canvas = overlay.getBoundingClientRect(), left = canvas.left + screenX;
+      let top = 8;
+      for (const element of chrome) {
+        if (element.dataset.ndsDock && element.dataset.ndsDock !== 'top') continue;
+        const box = element.getBoundingClientRect();
+        if (box.right > left && box.left < left + toolbarWidth) top = Math.max(top, box.bottom - canvas.top + 8);
+      }
+      setToolbarTop(previous => previous === top ? previous : top);
+    };
+    const observer = new ResizeObserver(measure), movement = new MutationObserver(measure);
+    observer.observe(overlay);
+    for (const element of chrome) {
+      observer.observe(element);
+      movement.observe(element, { attributes: true, attributeFilter: ['style', 'data-nds-dock'] });
+    }
+    measure();
+    return () => { observer.disconnect(); movement.disconnect(); };
+  }, [screenX, toolbarWidth]);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -1239,7 +1267,7 @@ function ShapeInlineEditor({
           style={{ pointerEvents: 'auto', overflow: 'visible' }}
           onPointerDown={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()}>
           <ShapeTextToolbar shape={shape} onChange={onStyleChange} focusText={focusText}
-            onHeightChange={setToolbarHeight} spaceAbove={screenY - 8}
+            onHeightChange={setToolbarHeight} spaceAbove={Math.max(0, screenY - toolbarTop)}
             spaceBelow={canvasHeight - screenY - toolbarHeight - 8} />
         </foreignObject>
       </g>
@@ -2132,6 +2160,7 @@ export function ShapeOverlay() {
   const connectClipPrefix = useId();
   const zoom = useStore(s => s.transform[2]);
   const t = useT();
+  const layoutLocked = useLayoutLock(state => state.locked);
 
   const tool = useAnnotationStore((s) => s.tool);
   const color = useAnnotationStore((s) => s.color);
@@ -3022,6 +3051,7 @@ export function ShapeOverlay() {
       setSelectedShapes(nextSelected);
     }
 
+    if (useLayoutLock.getState().locked) return;
     const selectedSnapshots = shapes.filter((sh) => nextSelected.includes(sh.id));
     const p = toFlow(e);
 
@@ -3081,6 +3111,7 @@ export function ShapeOverlay() {
   ) => {
     if (e.button !== 0) return;
     e.stopPropagation();
+    if (layoutMovementBlocked()) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     const p = toFlow(e);
     if (handle === 'rotate') {
@@ -3122,6 +3153,7 @@ export function ShapeOverlay() {
   ) => {
     if (e.button !== 0) return;
     e.stopPropagation();
+    if (layoutMovementBlocked()) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     const from: Point = { x: anchor.x, y: anchor.y };
     // v0.9.57 — record WHICH dot this is, not just which side it is on, so
@@ -3392,7 +3424,7 @@ export function ShapeOverlay() {
             they no longer show one — advertising a connect point on
             something that can never be connected was the affordance half
             of this bug. */}
-        {tool === 'move' &&
+        {!layoutLocked && tool === 'move' &&
          (!pickedNodeId || rfConnecting) &&
          (!drag || drag.mode === 'connecting' || drag.mode === 'rebinding') &&
           (() => {
@@ -3712,7 +3744,7 @@ export function ShapeOverlay() {
           </g>
         )}
 
-        {singleSelected && tool === 'move' && (
+        {singleSelected && tool === 'move' && !layoutLocked && (
           <SelectionUI
             shape={singleSelected}
             handleSize={handlePxSize}

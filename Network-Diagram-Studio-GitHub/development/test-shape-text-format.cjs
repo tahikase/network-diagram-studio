@@ -198,7 +198,8 @@ async function verify(entry) {
     }
     const templates = await readShapes(page);
     assert.equal(templates.length, SHAPE_TILES.length);
-    const cases = templates.map((template, i) => placed(template, SHAPE_TILES[i]));
+    const cases = templates.flatMap((template, i) => template.canvasImage ? [] : [placed(template, SHAPE_TILES[i])]);
+    assert.equal(cases.length, 24, 'All original text-capable shapes remain covered; image shapes have no text editor');
     const box = cases.find(shape => shape.id === 'text-box');
     const representatives = ['arrow', 'rect', 'ellipse', 'callout'].map(kind => cases.find(shape => shape.kind === kind));
     for (const sample of cases) {
@@ -584,6 +585,14 @@ async function verify(entry) {
     await open(page, valid.id);
     await assertInsideCanvas(page.locator('[data-nds-text-toolbar]'));
     assert((await page.locator('[data-nds-text-toolbar]').boundingBox()).height > 46, 'Compact controls wrap instead of shrinking');
+    assert(await page.locator('[data-nds-text-toolbar]').evaluate(element => {
+      const box = element.getBoundingClientRect();
+      return [...document.querySelectorAll('[data-nds-canvas-view-controls], [data-nds-annotation-toolbar]')]
+        .every(chrome => {
+          const other = chrome.getBoundingClientRect();
+          return box.right <= other.left || box.left >= other.right || box.bottom <= other.top || box.top >= other.bottom;
+        });
+    }), 'Expanded navigation and drawing controls cannot cover compact text formatting');
     await page.locator('[data-nds-text-align-trigger]').click();
     await page.locator('[data-nds-text-paragraph-open]').click();
     await assertInsideCanvas(page.getByRole('dialog'));

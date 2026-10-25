@@ -4,10 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
+const { openHeaderMenu } = require('./test-header-menu-helper.cjs');
 
 const targets = {
-  fullscreen: '[data-nds-fullscreen]',
-  canvas: '[data-nds-menu-trigger="canvas-background"]',
+  find: '[data-nds-find]',
+  viewOptions: '[data-nds-menu-trigger="canvas-view"]',
   toolbar: '[data-nds-annotation-toolbar]',
   tabs: '[data-nds-tabbar]',
   notes: '[data-nds-notes-open]',
@@ -125,7 +126,8 @@ async function pixelProof(page, theme, label) {
     assert(result.averageDifference > 5 && result.changedFraction > .4,
       `${theme} ${name}: the diagram must actually show through (${JSON.stringify(result)}).`);
   const foregrounds = await styles(page, {
-    fullscreen: targets.fullscreen, notes: targets.notes, newTab: '[data-nds-tab-add]',
+    find: targets.find, viewOptions: targets.viewOptions,
+    notes: targets.notes, newTab: '[data-nds-tab-add]',
     tab: '[data-nds-tab][aria-selected="false"]', tool: '[data-nds-tool="pan"]',
   });
   const surfaces = await styles(page);
@@ -183,7 +185,7 @@ async function verify(browser, entry, index) {
       await page.evaluate(theme => window.__nds_themeStore.getState().setPref(theme), theme);
       await page.mouse.move(4, 4); await settle(page);
       const resting = await expectSurfaces(page);
-      assert.equal(await page.locator('.nds-canvas-chrome').count(), 5);
+      assert.equal(await page.locator('.nds-canvas-chrome').count(), Object.keys(targets).length);
       const children = await styles(page, {
         tool: '[data-nds-tool="pan"]', chevron: '[data-nds-style-chevron]',
         tab: '[data-nds-tab][aria-selected="false"]', selectedTab: '[data-nds-tab][aria-selected="true"]',
@@ -198,13 +200,13 @@ async function verify(browser, entry, index) {
       assert(await page.locator('[data-nds-annotation-toolbar] > div').evaluateAll(elements =>
         elements.every(el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)')));
       await pixelProof(page, theme, label);
-      for (const selector of [targets.fullscreen, targets.notes, '[data-nds-tool="pan"]']) {
+      for (const selector of [targets.find, targets.viewOptions, targets.notes, '[data-nds-tool="pan"]']) {
         await page.locator(selector).hover(); await settle(page);
         closeTo((await styles(page, { target: selector })).target.background[3], .85, 'Hover feedback stays visible.');
       }
       await page.mouse.move(4, 4); await settle(page);
-      await page.keyboard.press('Tab'); await page.locator(targets.fullscreen).focus();
-      const focused = (await styles(page)).fullscreen;
+      await page.keyboard.press('Tab'); await page.locator(targets.viewOptions).focus();
+      const focused = (await styles(page)).viewOptions;
       assert(focused.outlineWidth >= 2 && focused.outline !== 'none', 'Keyboard focus remains visible.');
       await page.locator('[data-nds-tool="pan"]').click();
       assert.equal(await page.locator('[data-nds-tool="pan"]').getAttribute('aria-pressed'), 'true');
@@ -225,12 +227,14 @@ async function verify(browser, entry, index) {
     }
     console.log(`PASS ${label}: approved opacity/blur, visible transmitted pixels, solid foregrounds, readable themes, hover/focus and opaque menus/Notes`);
     await page.evaluate(() => window.__nds_themeStore.getState().setPref('light'));
-    await page.locator(targets.fullscreen).click();
+    await openHeaderMenu(page, 'canvas-view');
+    await page.locator('[data-nds-fullscreen]').click();
     await page.waitForFunction(() => document.fullscreenElement);
     await page.mouse.move(4, 4); await settle(page);
-    const full = await styles(page, { fullscreen: targets.fullscreen, toolbar: targets.toolbar, tabs: targets.tabs });
+    const full = await styles(page, { view: targets.viewOptions, toolbar: targets.toolbar, tabs: targets.tabs });
     for (const value of Object.values(full)) closeTo(value.background[3], .45, 'Fullscreen retains transparency.');
-    await page.locator(targets.fullscreen).click();
+    await openHeaderMenu(page, 'canvas-view');
+    await page.locator('[data-nds-fullscreen]').click();
     await page.waitForFunction(() => !document.fullscreenElement);
     await settle(page);
     await page.setViewportSize({ width: 1000, height: 850 }); await settle(page);

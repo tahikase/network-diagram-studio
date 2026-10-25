@@ -299,6 +299,7 @@ export function SmartLabelEdge({
   targetPosition,
   label,
   style,
+  markerStart,
   markerEnd,
   data,
   selected,
@@ -486,7 +487,7 @@ export function SmartLabelEdge({
     <>
       <BaseEdge id={id} path={edgePath}
         style={clips.length ? { ...style, pointerEvents: 'none' } : style}
-        interactionWidth={clips.length ? 0 : undefined} markerEnd={markerEnd} />
+        interactionWidth={clips.length ? 0 : undefined} markerStart={markerStart} markerEnd={markerEnd} />
       {clips.length > 0 && <defs>{clips.map(clip => (
         <clipPath key={clip.id} id={clip.id} clipPathUnits="userSpaceOnUse">
           <path d={clip.d} clipRule="evenodd" />

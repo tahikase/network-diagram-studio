@@ -4,7 +4,6 @@ import {
   ReactFlow,
   ConnectionMode,
   Controls,
-  Panel,
   useReactFlow,
   type Node,
   type Edge,
@@ -75,7 +74,10 @@ import { installImportedSymbols } from '../icons/imported-library';
 import { runtimeExtensions } from '../runtime/extensions';
 import { CANVAS_PLACEMENT_FEEDBACK } from '../env';
 import { clearPlacementFeedback, isPreviewArrow, usePlacementFeedback } from '../demo/placement-feedback';
-import { CanvasBackground, CanvasBackgroundMenu } from './CanvasBackground';
+import { CanvasBackground } from './CanvasBackground';
+import { useCanvasBackground } from './canvas-background-store';
+import { CanvasViewControls } from './CanvasViewControls';
+import { useLayoutLock } from './layout-lock-store';
 import { useT } from '../i18n/useT';
 
 // Install the SVG symbol sprite exactly once, module-side, on the FIRST
@@ -185,6 +187,8 @@ function stackFlowNodes(nodes: Node[], pickedNodeId: string | null): Node[] {
 
 export function Canvas(props: CanvasProps = {}) {
   const { panOnDrag = true, selectionOnDrag = false } = props;
+  const backgroundStyle = useCanvasBackground(state => state.style);
+  const layoutLocked = useLayoutLock(state => state.locked);
   // Inject the icon sprite once for the lifetime of the page. Safe to
   // call on every mount — the module-level flag prevents duplicates.
   useEffect(installSpriteOnce, []);
@@ -724,6 +728,7 @@ export function Canvas(props: CanvasProps = {}) {
         type: 'smoothstep',
         label: truncateLabel(rawLabel),
         style: vis.style,
+        markerStart: connectors?.marker(e.data, vis.markerEnd, 'start'),
         markerEnd: connectors ? connectors.marker(e.data, vis.markerEnd) : vis.markerEnd,
         selected: pickedEdges.has(e.id),
         // The CSS edge layer sits between group frames and resource cards.
@@ -760,6 +765,7 @@ export function Canvas(props: CanvasProps = {}) {
            frames for a node that does not exist. Drop them here, at the one
            place every change arrives. */
         if ('id' in c && shapeAnchorIds.has(c.id)) continue;
+        if (useLayoutLock.getState().locked && c.type !== 'select' && c.type !== 'remove') continue;
         if (c.type === 'position' && 'position' in c && c.position) {
           moveNode(c.id, c.position);
           const cargo = cargoRef.current;
@@ -1139,7 +1145,7 @@ export function Canvas(props: CanvasProps = {}) {
   return (
     <div
       ref={wrapperRef}
-      className={`w-full h-full relative bg-slate-50${isConnecting ? ' nds-connecting' : ''}`}
+      className={`w-full h-full relative bg-slate-50${isConnecting ? ' nds-connecting' : ''}${layoutLocked ? ' nds-layout-locked' : ''}`}
       style={{ '--nds-group-count': groupCount, backgroundColor: 'var(--nds-bg)' } as React.CSSProperties}
       onDoubleClickCapture={(event) => runtimeExtensions().ndsTextDock?.createText(event, rfInstance, buildShapeFromVariantAt)}
       onDragOver={onDragOver}
@@ -1151,6 +1157,7 @@ export function Canvas(props: CanvasProps = {}) {
       onDrop={onDrop}
     >
       <ReactFlow
+        className={backgroundStyle === 'blank' ? undefined : 'nds-readable-canvas'}
         nodes={nodes}
         edges={edges}
         elevateNodesOnSelect={false}
@@ -1168,6 +1175,9 @@ export function Canvas(props: CanvasProps = {}) {
         onConnectStart={onConnectStart}
         onConnectEnd={onConnectEnd}
         onPaneClick={onPaneClick}
+        nodesDraggable={!layoutLocked}
+        nodesConnectable={!layoutLocked}
+        edgesReconnectable={!layoutLocked}
         /* v0.9.56 — every connect dot is a source handle and a target handle
            stacked on the same pixel, and in the default `strict` mode only
            the opposite-type twin can end a drag. Whether the right twin was
@@ -1204,39 +1214,7 @@ export function Canvas(props: CanvasProps = {}) {
         <Controls position="bottom-left" showInteractive={false} />
       </ReactFlow>
       {/* Keep menus above React Flow's stacking context and the drawing tools. */}
-      <Panel position="top-left" className="nds-canvas-view-controls" data-nds-canvas-view-controls="1">
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          data-nds-fullscreen
-          title={isFullscreen ? t('Exit fullscreen (Esc)') : t('Enter fullscreen')}
-          aria-label={isFullscreen ? t('Exit fullscreen') : t('Enter fullscreen')}
-          className="nds-canvas-chrome nds-canvas-view-button"
-        >
-          {isFullscreen ? (
-            <>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M8 3v3a2 2 0 0 1-2 2H3" />
-                <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
-                <path d="M3 16h3a2 2 0 0 1 2 2v3" />
-                <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
-              </svg>
-              {t('Exit fullscreen')}
-            </>
-          ) : (
-            <>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3 8V5a2 2 0 0 1 2-2h3" />
-                <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
-                <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-                <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
-              </svg>
-              {t('Fullscreen')}
-            </>
-          )}
-        </button>
-        <CanvasBackgroundMenu />
-      </Panel>
+      <CanvasViewControls isFullscreen={isFullscreen} toggleFullscreen={toggleFullscreen} />
     </div>
   );
 }

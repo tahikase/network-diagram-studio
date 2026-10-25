@@ -5,6 +5,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const { clickHeaderAction } = require('./test-header-menu-helper.cjs');
+const { SHAPE_TILES } = require('./test-networking-palette.cjs');
 
 const evidence = process.env.NDS_OBJECT_SELECTION_EVIDENCE;
 const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -151,7 +152,7 @@ async function verify(entry) {
     const shapesToggle = page.getByRole('button', { name: /^Shapes(?:\s|$)/ }).first();
     if (await page.locator('[data-nds-shape-tile]').count() === 0) await shapesToggle.click();
     const variants = await page.locator('[data-nds-shape-tile]').evaluateAll(items => items.map(item => item.dataset.ndsShapeVariant));
-    assert.equal(variants.length, 24, 'Exercise every current Shapes tile');
+    assert.deepEqual(variants, SHAPE_TILES, 'Exercise every current Shapes tile, including both image shapes');
     for (const variant of variants) {
       await load(fixture());
       await page.locator(`[data-nds-shape-tile][data-nds-shape-variant="${variant}"]`).click();

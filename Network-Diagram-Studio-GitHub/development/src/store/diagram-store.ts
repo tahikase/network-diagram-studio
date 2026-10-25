@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { layoutMovementBlocked } from '../canvas/layout-lock-store';
 import { IMPORTED_ICONS } from '../env';
 import type { Diagram, DiagramEdge, DiagramNode, StateColor, EdgeKind, EdgeLineStyle } from '../model/types';
 import type { Shape, Stroke } from '../demo/tabs-store';
@@ -568,6 +569,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => ({
   },
 
   updateNode: (id, patch) => {
+    if (('position' in patch || 'size' in patch || 'parent' in patch) && layoutMovementBlocked()) return;
     const { diagram, history } = get();
     const next: Diagram = {
       ...diagram,
@@ -724,6 +726,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => ({
   },
 
   updateNodeSize: (id, size) => {
+    if (layoutMovementBlocked()) return;
     // No history push for continuous resize; committed on mouse up by caller if desired.
     set((s) => {
       const resized = leafAppearance()?.resize(s.diagram, id, size, currentTextFactor(), getResourceType, customFieldLabel);
@@ -742,6 +745,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => ({
   },
 
   matchNodeSize: (id, sourceId) => {
+    if (layoutMovementBlocked()) return;
     if (id === sourceId) return;
     const { diagram, history } = get();
     const target = diagram.nodes.find((n) => n.id === id);
@@ -758,6 +762,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => ({
   },
 
   moveNode: (id, position) => {
+    if (layoutMovementBlocked()) return;
     // Same story: continuous drag; caller can commit via updateNode(pos) on drag end.
     set((s) => {
       const node = s.diagram.nodes.find((n) => n.id === id);
@@ -892,6 +897,8 @@ export const useDiagramStore = create<DiagramStore>((set, get) => ({
   },
 
   updateEdge: (id, patch) => {
+    if (('source' in patch || 'target' in patch || 'sourceHandle' in patch ||
+      'targetHandle' in patch || 'data' in patch) && layoutMovementBlocked()) return;
     const { diagram, history } = get();
     const next: Diagram = {
       ...diagram,
@@ -1213,6 +1220,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => ({
   },
 
   undo: () => {
+    if (layoutMovementBlocked()) return;
     const { diagram, history } = get();
     if (history.past.length === 0) return;
     breakCoalesce();
@@ -1227,6 +1235,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => ({
   },
 
   redo: () => {
+    if (layoutMovementBlocked()) return;
     const { diagram, history } = get();
     if (history.future.length === 0) return;
     breakCoalesce();
@@ -1252,6 +1261,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => ({
   // to the current state, so Undo appeared to do nothing at all.
 
   beginGesture: () => {
+    if (layoutMovementBlocked()) return;
     // Re-entrant by design: React Flow can fire a drag start for each
     // node in a multi-selection, but they are all one user gesture.
     if (get().gestureBase) return;

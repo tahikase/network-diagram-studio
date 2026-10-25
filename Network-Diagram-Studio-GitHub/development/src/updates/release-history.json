@@ -1,5 +1,131 @@
 [
   {
+    "version": "0.9.156",
+    "date": "2026-10-25",
+    "category": "New feature",
+    "title": "Find shape text and Azure references.",
+    "description": "Find now searches editable text inside shapes, including multiple lines. Microsoft Docs includes Microsoft Learn guides, CLI, SDK and API references for Azure-focused searches.",
+    "before": {
+      "file": "0.9.156-before.png",
+      "version": "0.9.155",
+      "caption": "Find searched resource fields only; matching shape text was not listed."
+    },
+    "after": {
+      "file": "0.9.156-after.png",
+      "version": "0.9.156",
+      "caption": "Shape text appears alongside resources. Select a match to center it without changing zoom."
+    },
+    "note": "Diagram search stays local. Docs needs internet and may include related Microsoft Learn articles."
+  },
+  {
+    "version": "0.9.155",
+    "date": "2026-10-25",
+    "category": "Usability",
+    "title": "Focus on details, then return to your view.",
+    "description": "A single View menu groups Fullscreen, Fit diagram, backgrounds and layout locking. After Focus selection, Back to previous view restores your earlier zoom and canvas position.",
+    "before": {
+      "file": "0.9.155-before.png",
+      "version": "0.9.154",
+      "caption": "Separate Fullscreen, Canvas and more buttons, without a direct return after Focus."
+    },
+    "after": {
+      "file": "0.9.155-after.png",
+      "version": "0.9.155",
+      "caption": "Grouped View controls and Back to previous view after focusing."
+    },
+    "note": "Find stays visible. Back remains available after panning, zooming or clearing selection; diagram content is unchanged."
+  },
+  {
+    "version": "0.9.154",
+    "date": "2026-10-24",
+    "category": "New feature",
+    "title": "Find your resources and Azure docs.",
+    "description": "Find resources by name or IP, focus selected objects and protect layouts from accidental moves. Microsoft Docs searches official Azure articles, with networking results first.",
+    "before": {
+      "file": "0.9.154-before.png",
+      "version": "0.9.153",
+      "caption": "Canvas controls offered Fullscreen and background options."
+    },
+    "after": {
+      "file": "0.9.154-after.png",
+      "version": "0.9.154",
+      "caption": "Find, Focus selection, Lock layout and Microsoft Docs are available in the workspace."
+    },
+    "note": "Pan and zoom while locked. Docs needs internet and sends only your search keywords, never your diagram."
+  },
+  {
+    "version": "0.9.153",
+    "date": "2026-10-24",
+    "category": "Appearance",
+    "title": "Keep your diagram in the foreground.",
+    "description": "Quieter Dots and Grid, solid resource cards and clearer text and default grey connectors make diagrams easier to read.",
+    "before": {
+      "file": "0.9.153-before.png",
+      "version": "0.9.152",
+      "caption": "Grid showed through transparent resource cards behind the text."
+    },
+    "after": {
+      "file": "0.9.153-after.png",
+      "version": "0.9.153",
+      "caption": "Solid cards and a lighter Grid put the diagram first."
+    },
+    "note": "Blank, custom colors, text sizes, positions and snapping stay unchanged."
+  },
+  {
+    "version": "0.9.152",
+    "date": "2026-10-24",
+    "category": "New feature",
+    "title": "Format text in screenshots.",
+    "description": "Select a callout or text label to use size, bold, alignment, indent and text colors in the floating toolbar.",
+    "before": {
+      "file": "0.9.152-before.png",
+      "version": "0.9.151",
+      "caption": "Screenshot callouts had fixed centered text and no formatting toolbar."
+    },
+    "after": {
+      "file": "0.9.152-after.png",
+      "version": "0.9.152",
+      "caption": "Bold and left, center or right alignment above the selected callout."
+    },
+    "note": "Formatting stays editable in Notes and JSON. PNG and Copy use the same appearance; the toolbar is never included."
+  },
+  {
+    "version": "0.9.148",
+    "date": "2026-10-23",
+    "category": "New feature",
+    "title": "Add people and an office to your diagram.",
+    "description": "Users and Office building are now in Shapes, after Database. Click a tile or drag it onto the canvas.",
+    "before": {
+      "file": "0.9.148-before.png",
+      "version": "0.9.147",
+      "caption": "Shapes before the Users and Office building tiles"
+    },
+    "after": {
+      "file": "0.9.148-after.png",
+      "version": "0.9.150",
+      "caption": "The Users and Office building Shapes in black and white."
+    },
+    "note": "Move, resize, rotate and connect these image shapes. Their artwork stays inside saved JSON and image exports; no download or sign-in is needed."
+  },
+  {
+    "version": "0.9.147",
+    "date": "2026-10-22",
+    "category": "New feature",
+    "title": "Connect with arrows at both ends.",
+    "description": "Select Both beside Line and Arrow in the Connector controls. Use two-headed connections with Straight or Bent routing.",
+    "before": {
+      "file": "0.9.147-before.png",
+      "version": "0.9.146",
+      "caption": "One-ended arrow above the Line and Arrow controls"
+    },
+    "after": {
+      "file": "0.9.147-after.png",
+      "version": "0.9.147",
+      "caption": "Arrowheads at both ends above the selected Both control"
+    },
+    "note": "Existing diagrams keep their connector style. Your choice also applies to new connections in this session and is saved with each connection."
+  },
+  {
     "version": "0.9.146",
     "date": "2026-10-22",
     "category": "Appearance",

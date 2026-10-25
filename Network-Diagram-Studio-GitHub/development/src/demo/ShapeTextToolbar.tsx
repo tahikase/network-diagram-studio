@@ -104,7 +104,7 @@ function ParagraphSpacing({
 }
 
 export function ShapeTextToolbar({
-  shape, onChange, focusText, onHeightChange, spaceAbove, spaceBelow,
+  shape, onChange, focusText, onHeightChange, spaceAbove, spaceBelow, allowParagraphSpacing = true,
 }: {
   shape: ShapeTextStyle & { color: string };
   onChange: (patch: Partial<ShapeTextStyle>) => void;
@@ -112,6 +112,7 @@ export function ShapeTextToolbar({
   onHeightChange: (height: number) => void;
   spaceAbove: number;
   spaceBelow: number;
+  allowParagraphSpacing?: boolean;
 }) {
   const t = useT();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -252,9 +253,11 @@ export function ShapeTextToolbar({
                   <AlignIcon align={option.value} />{t(option.label)}
                 </button>
               ))}
-              <div role="separator" style={{ margin: '4px 0', borderTop: '1px solid var(--nds-border)' }} />
-              <button type="button" role="menuitem" data-nds-text-paragraph-open
-                onClick={() => setMenu('spacing')} style={menuItemStyle}>{t('Paragraph spacing')}</button>
+              {allowParagraphSpacing && <>
+                <div role="separator" style={{ margin: '4px 0', borderTop: '1px solid var(--nds-border)' }} />
+                <button type="button" role="menuitem" data-nds-text-paragraph-open
+                  onClick={() => setMenu('spacing')} style={menuItemStyle}>{t('Paragraph spacing')}</button>
+              </>}
             </div>
           )}
         </div>

@@ -201,8 +201,17 @@ async function scrollingPage(page) {
   await page.setViewportSize({ width: 800, height: 650 });
   await page.evaluate(() => window.__nds_i18nStore.getState().setLang('de'));
   await openSettings(page);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false,
+    'the header wraps the additional Docs action without horizontal document overflow');
+  // Exercise document scrolling independently of the now-wrapping header.
+  await page.evaluate(() => {
+    const fixture = document.createElement('div');
+    fixture.setAttribute('data-nds-settings-scroll-fixture', '');
+    fixture.style.cssText = `position:absolute;left:0;top:0;width:${innerWidth + 320}px;height:1px;pointer-events:none`;
+    document.body.append(fixture);
+  });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-  assert(overflow, 'this fixture exercises the existing horizontally scrollable header');
+  assert(overflow, 'the explicit fixture exercises horizontal document scrolling');
   await page.evaluate(() => window.scrollTo(0, 0));
   await bounds(page, 'horizontal document scroll left');
   await page.evaluate(() => window.scrollTo(document.documentElement.scrollWidth, 0));
@@ -212,6 +221,7 @@ async function scrollingPage(page) {
   await panel(page).waitFor({ state: 'hidden' });
   await page.evaluate(() => {
     window.__nds_i18nStore.getState().setLang('en');
+    document.querySelector('[data-nds-settings-scroll-fixture]').remove();
     window.scrollTo(0, 0);
   });
 }

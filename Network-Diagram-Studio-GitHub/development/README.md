@@ -50,8 +50,16 @@ chips stay to the right of the name and wrap within that area when necessary;
 notes and layout clearance use
 the same header measurements. Double-click renaming and stored names are unchanged.
 
-The Shapes catalogue has 24 tiles. Database is the last tile, after the brick
-wall. Its native `kind: 'rect', geom: 'database'` uses a closed cylinder outline
+The Shapes catalogue has 26 tiles. Users and Office building follow Database,
+which remains after the brick wall. Both presets use mostly white artwork
+with thin neutral dark outlines in the palette and newly created native
+inline-PNG image shapes. Users has three outlined people; Office building has
+outlined buildings, windows and a door, without a circular badge. Both keep
+transparent backgrounds and white interiors for readability in either theme.
+The artwork is included in JSON, recovery, clipboard and exports; no external
+asset request or icon-library import is required. Previously saved image shapes
+retain their embedded artwork. Image shapes do not use text-formatting controls.
+Database's native `kind: 'rect', geom: 'database'` uses a closed cylinder outline
 and separate stroke-only tier seams, shared by the thumbnail and canvas.
 The older `cylinder` geometry and its saved dimensions remain unchanged.
 
@@ -118,16 +126,81 @@ declarations including embedded resources and 300 rendered nodes including group
 File contains New, Load JSON and Import ARM. Undo, Redo and Save JSON stay
 visible; Export contains full-diagram PNG/SVG downloads and the separate
 Screenshot-to-Notes capture. Feedback sits beside browser save status and Settings.
-The matching Fullscreen and Canvas controls offer Blank, Dots and Grid.
+View groups Fit diagram, Fullscreen, Blank/Dots/Grid backgrounds and Lock layout
+in one flat menu. Find stays visible; Focus selection appears for a selection.
 Background is a browser-only view preference, not diagram or undo data; it
 does not change snapping. Grid is the initial default; saved background choices
 remain unchanged. Settings retains the Guide and keyboard shortcuts without a
 demo-video player or bundled movie.
 
 Grid spacing stays at 18 CSS pixels, with a major line every 90 pixels.
-Dots stay 30 pixels apart and 4 pixels across. Native canvas zoom, pan, Fit
+Dots stay 30 pixels apart and 2 pixels across. Native canvas zoom, pan, Fit
 and diagram recovery keep those screen sizes; browser zoom still scales the
 whole page normally. These backgrounds do not define diagram snapping.
+
+Dots and Grid use quieter patterns, solid resource-card surfaces, clearer
+card outlines and field labels, and stronger default grey connectors. Light
+mode uses white cards; dark mode uses solid dark cards with brighter text.
+The same appearance is captured in Screenshot and full-diagram exports.
+Blank retains its previous appearance. Custom connector colors, text sizes,
+resource geometry, selection and diagram data are unchanged.
+
+Find searches resource names, subtitles, IPs, field values and editable shape
+text in the active diagram, without an external request. Matching ignores case
+and treats line breaks as spaces. Shape results show the first text line and
+the matching line when different; image contents are not read with OCR. A result
+selects and centers its resource or shape at the current zoom without changing
+content or undo history. Focus selection frames selected resources, shapes and
+connectors, including the endpoints, using native camera controls without moving
+objects. Focus becomes Back to previous view, restoring the exact earlier zoom
+and canvas position even after panning, zooming or clearing selection. The return
+point is session-only, resets on tab changes or loading a diagram, and never
+changes diagram, undo or JSON data. View controls wrap into the available space
+and move below the drawing toolbar when necessary.
+
+View contains Lock layout. The visible Layout locked button unlocks
+it, with on-screen Hand (V), scroll and +/- guidance. Lock protects manual moves,
+resize, rotation and connector adjustments in both native interactions and the
+geometry mutation actions. Selection, Find, Focus, Hand pan and zoom still work.
+Content/style editing and adding or removing objects remain available; this is
+layout protection, not a read-only document or a security boundary. Undo/redo is
+paused while locked so it cannot restore different geometry. The lock is
+session-only and is not written to JSON, recovery data or undo history.
+
+Microsoft Docs sits beside Export. An explicit keyword submission initializes
+the official public Microsoft Learn MCP service, discovers its documentation
+search tool and calls that tool over Streamable HTTP. The read-only adapter
+supports JSON and streaming SSE responses, cancellation, a 25-second deadline and
+bounded responses; it does not require an additional backend, sign-in or package.
+Azure-focused keywords search all official Microsoft Learn documentation,
+including guides, troubleshooting, CLI, SDK/API references and Microsoft Entra.
+Only HTTPS links on `learn.microsoft.com` are displayed, in the service's
+relevance order, with duplicate article fragments merged. The app retains all
+valid returned results within its bounded response limit rather than imposing
+a ten-result cutoff. Version query parameters remain intact so stable and
+preview SDK/API references do not collapse into the same link.
+Related non-Azure Microsoft Learn articles may also appear;
+the service's index and ranking determine which documents a search returns.
+Results contain titles and links, not generated answers.
+Search needs internet; only entered keywords and MCP application/protocol metadata
+are sent, never diagram, Notes or customer-resource data. Opening the dialog does
+not send a request. Clear loading, empty and failure states leave the offline
+editor usable. Service reference:
+https://learn.microsoft.com/training/support/mcp-developer-reference.
+
+`node test-workspace-ui.cjs "<entry HTML or loopback URL>" --navigation` runs
+the focused navigation, localization and Docs checks. The regular workspace
+suite and release gate include them. Deterministic Docs checks mock only the
+official endpoint, so release verification does not need internet access.
+Use `--search` instead of `--navigation` for focused shape-text search and Docs
+protocol/scope checks.
+
+## Connector styles
+
+Select a connection to choose Line, Arrow or Both in Connector. Both adds
+arrowheads at both ends of one connection with Straight or Bent routing.
+Choices apply to newly drawn connections for the current session and are
+saved per connection in JSON. Existing diagrams retain their connector styles.
 
 ## Screenshot editor
 
@@ -136,6 +209,13 @@ selected callouts, text and step labels. Font-only changes preserve the callout
 body, pointer, border and step circle. S/M/L restores the original presets.
 Callouts and step labels continue to fit inside their shapes; their saved font
 size remains the preferred size, even when fitting requires smaller text.
+
+Selecting or editing a callout or text label shows the same floating text toolbar
+as the main canvas: size, bold, indent, left/center/right alignment and text colors.
+These settings apply to the whole annotation, not selected characters. The toolbar
+follows the image while zooming or panning and never appears in PNG/Copy output.
+Existing callouts remain centered and text labels left-aligned unless changed.
+Step numbers keep the separate numeric size controls.
 
 Fit / Ctrl+0 shows the whole image; 100% / Ctrl+1 uses actual image pixels.
 Use +/- or Ctrl+wheel to zoom, Space+drag or middle-drag to pan, Ctrl/Cmd+D to
@@ -221,7 +301,7 @@ up to the correction release. This maintenance creates no new feature
 announcement or unread badge; do not hand-edit the lock.
 
 `release:verify` runs release-history, runtime, launcher, offline app, history,
-All Icons, Settings, group header editing, shape text formatting, Database shapes,
+All Icons, Settings, group header editing, shape text formatting, Database shapes and the supplied image-shape artwork,
 connected-shape and overlapping-object selection, tab order, transparent controls, workspace menus/backgrounds, Save/Load JSON, screenshot,
 retired-video absence and canvas-motion checks. Logs and `accepted.json` stay beside the
 candidate. The individual `test:*` commands normally target the installed app;

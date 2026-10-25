@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { create } from 'zustand';
 
 const useOpenMenu = create<{ id: string | null }>(() => ({ id: null }));
@@ -23,7 +23,7 @@ export function CommandMenu({
     if (restoreFocus) trigger.current?.focus();
   };
   const items = () => [...(menu.current?.querySelectorAll<HTMLButtonElement>(
-    '[role="menuitem"], [role="menuitemradio"]',
+    '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]',
   ) ?? [])].filter(item => !item.disabled && item.getClientRects().length > 0);
 
   useLayoutEffect(() => {
@@ -106,7 +106,7 @@ export function CommandMenu({
         hidden={!open}
         onPointerDown={event => event.stopPropagation()}
         onClickCapture={event => {
-          if (event.target instanceof Element && event.target.closest('[role="menuitem"], [role="menuitemradio"]')) {
+          if (event.target instanceof Element && event.target.closest('[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]')) {
             // Restore focus before the action can open a dialog or file picker.
             close(true);
           }
@@ -135,7 +135,7 @@ export function CommandMenu({
 }
 
 export function CommandMenuItem({
-  label, description, icon, onClick, title, checked, value,
+  label, description, icon, onClick, title, checked, value, checkRole = 'menuitemradio', ...buttonProps
 }: {
   label: string;
   description?: string;
@@ -144,11 +144,13 @@ export function CommandMenuItem({
   title?: string;
   checked?: boolean;
   value?: string;
-}) {
+  checkRole?: 'menuitemradio' | 'menuitemcheckbox';
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onClick'>) {
   return (
     <button
+      {...buttonProps}
       type="button"
-      role={checked === undefined ? 'menuitem' : 'menuitemradio'}
+      role={checked === undefined ? 'menuitem' : checkRole}
       aria-checked={checked}
       aria-label={label}
       title={title}

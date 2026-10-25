@@ -76,7 +76,7 @@ async function selectArrow(page, variant) {
 }
 
 async function undoRedo(page, original, final) {
-  await page.locator('[data-nds-fullscreen]').focus();
+  await page.locator('[data-nds-menu-trigger="canvas-view"]').focus();
   await page.keyboard.press('Control+z');
   await settle(page);
   assert.deepEqual((await shapes(page))[0], original, 'one undo restores the original geometry');
@@ -321,7 +321,7 @@ async function boundaries(page) {
   assert.equal(await hasFeedback(page), 0, 'an old MIME payload cannot revive a finished drag');
   await transfer.dispose();
 
-  await page.locator('[data-nds-fullscreen]').focus();
+  await page.locator('[data-nds-menu-trigger="canvas-view"]').focus();
   await page.evaluate(() => window.__nds_annotationStore.getState().setTool('shape-arrow'));
   const start = { x: box.x + box.width * .35, y: box.y + box.height * .45 };
   await page.mouse.move(start.x, start.y); await page.mouse.down();

@@ -246,6 +246,7 @@ async function verify(browser, entry) {
     await page.locator('[data-nds-updates-open="palette"]').click();
     assert.equal(await page.evaluate(key => localStorage.getItem(key), key), '99.0.0');
     await page.keyboard.press('Escape');
+    await page.locator('[data-nds-menu-trigger="canvas-view"]').click();
     await page.locator('[data-nds-fullscreen]').click();
     await page.waitForFunction(() => !!document.fullscreenElement);
     await page.locator('[data-nds-updates-open="palette"]').evaluate(el => el.click());

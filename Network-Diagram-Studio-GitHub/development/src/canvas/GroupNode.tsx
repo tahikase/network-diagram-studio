@@ -8,6 +8,7 @@ import {
 } from './handles';
 import { getResourceType } from '../model/resource-types';
 import { useDiagramStore } from '../store/diagram-store';
+import { useLayoutLock } from './layout-lock-store';
 import { DIAGRAM_TYPE_SCALE, useDiagramTextFactor } from '../theme/type-scale';
 import {
   GROUP_ICON_PX,
@@ -161,6 +162,7 @@ const GroupNodeInner = memo(function GroupNodeInner({
   height,
 }: NodeProps<GroupFlowNode>) {
   const t = useT();
+  const layoutLocked = useLayoutLock(state => state.locked);
   const rt = getResourceType(data.typeSlug);
   const iconId = data.iconId ?? rt.iconId;
   const color = rt.color ?? '#94a3b8';
@@ -344,7 +346,8 @@ const GroupNodeInner = memo(function GroupNodeInner({
           commitGesture();
           window.setTimeout(() => endResize(id), RESIZE_TAIL_MS);
         }}
-        isVisible={selected}
+        isVisible={selected && !layoutLocked}
+        shouldResize={() => !useLayoutLock.getState().locked}
         minWidth={GROUP_RESIZE_MIN_W}
         minHeight={GROUP_RESIZE_MIN_H}
         lineStyle={RESIZE_LINE_STYLE}

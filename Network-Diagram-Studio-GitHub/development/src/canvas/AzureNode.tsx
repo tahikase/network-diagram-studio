@@ -11,6 +11,7 @@ import { leafFootprint } from '../model/professional-layout';
 import { leafAppearance } from '../model/leaf-appearance';
 import { LEAF_RESIZE_MIN_H, LEAF_RESIZE_MIN_W } from '../model/size-match';
 import { useDiagramStore } from '../store/diagram-store';
+import { useLayoutLock } from './layout-lock-store';
 import { DIAGRAM_TYPE_SCALE, useDiagramTextFactor } from '../theme/type-scale';
 import { STATE_BG, STATE_STROKE } from './state';
 import type { StateColor } from '../model/types';
@@ -72,6 +73,7 @@ const AzureNodeInner = memo(function AzureNodeInner({
   height,
 }: NodeProps<AzureFlowNode>) {
   const t = useT();
+  const layoutLocked = useLayoutLock(state => state.locked);
   const rt = getResourceType(data.typeSlug);
   const iconId = data.iconId ?? rt.iconId;
   const typeLabel = data.typeLabel ?? rt.label;
@@ -537,7 +539,8 @@ const AzureNodeInner = memo(function AzureNodeInner({
         commitGesture();
         window.setTimeout(() => endResize(id), RESIZE_TAIL_MS);
       }}
-      isVisible={selected}
+      isVisible={selected && !layoutLocked}
+      shouldResize={() => !useLayoutLock.getState().locked}
       minWidth={minResizeW}
       minHeight={minResizeH}
       lineStyle={RESIZE_LINE_STYLE}

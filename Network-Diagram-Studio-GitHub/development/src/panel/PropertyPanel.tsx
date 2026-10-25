@@ -15,6 +15,7 @@ import { ResizableAside } from './ResizableAside';
 import { useT } from '../i18n/useT';
 import { customFieldLabel, uniqueCustomFieldKey } from '../model/custom-fields';
 import { runtimeExtensions } from '../runtime/extensions';
+import { useLayoutLock } from '../canvas/layout-lock-store';
 
 const EDGE_KINDS: EdgeKind[] = [
   'peering',
@@ -531,6 +532,7 @@ function NodePanel({ node }: { node: DiagramNode }) {
 }
 
 function EdgePanel({ edge }: { edge: DiagramEdge }) {
+  const layoutLocked = useLayoutLock(state => state.locked);
   const updateEdgeKind = useDiagramStore((s) => s.updateEdgeKind);
   const updateEdgeColor = useDiagramStore((s) => s.updateEdgeColor);
   const updateEdgeLine = useDiagramStore((s) => s.updateEdgeLine);
@@ -546,7 +548,11 @@ function EdgePanel({ edge }: { edge: DiagramEdge }) {
         <span className="text-sm font-semibold text-slate-800">{EDGE_KIND_META[edge.kind].label}</span>
       </div>
 
-      {runtimeExtensions().ndsNonProductionConnectors?.panel(edge)}
+      <fieldset disabled={layoutLocked} className="m-0 min-w-0 border-0 p-0 disabled:opacity-60"
+        aria-label={t('Connector')}
+        title={layoutLocked ? t('Unlock layout to move, resize, rotate or adjust connections.') : undefined}>
+        {runtimeExtensions().ndsNonProductionConnectors?.panel(edge)}
+      </fieldset>
       <div>
         <Label>{t('Kind')}</Label>
         <select

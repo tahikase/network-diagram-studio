@@ -1,0 +1,56 @@
+{
+  "New feature": {
+    "ja": "新機能",
+    "zh": "新功能",
+    "es": "Nueva función",
+    "pt": "Novo recurso",
+    "fr": "Nouvelle fonction",
+    "de": "Neue Funktion",
+    "ko": "새 기능"
+  },
+  "Add people and an office to your diagram.": {
+    "ja": "図にユーザーとオフィスを追加できます。",
+    "zh": "为图表添加用户和办公楼。",
+    "es": "Añade personas y una oficina al diagrama.",
+    "pt": "Adicione pessoas e um escritório ao diagrama.",
+    "fr": "Ajoutez des personnes et un bureau au diagramme.",
+    "de": "Personen und ein Büro zum Diagramm hinzufügen.",
+    "ko": "다이어그램에 사용자와 사무실을 추가하세요."
+  },
+  "Users and Office building are now in Shapes, after Database. Click a tile or drag it onto the canvas.": {
+    "ja": "ShapesのDatabaseの後ろにUsersとOffice buildingを追加しました。タイルをクリックするか、キャンバスへドラッグして配置できます。",
+    "zh": "Shapes 中的 Database 后面新增了 Users 和 Office building。点击图块或将其拖到画布上即可添加。",
+    "es": "Users y Office building están en Shapes, después de Database. Haz clic en una ficha o arrástrala al lienzo.",
+    "pt": "Users e Office building estão em Shapes, após Database. Clique em um bloco ou arraste-o para a tela.",
+    "fr": "Users et Office building figurent dans Shapes, après Database. Cliquez sur une vignette ou faites-la glisser sur le canevas.",
+    "de": "Users und Office building stehen unter Shapes hinter Database. Eine Kachel anklicken oder auf die Zeichenfläche ziehen.",
+    "ko": "Shapes의 Database 뒤에 Users와 Office building이 추가되었습니다. 타일을 클릭하거나 캔버스로 끌어 놓으세요."
+  },
+  "Move, resize, rotate and connect these image shapes. Their artwork stays inside saved JSON and image exports; no download or sign-in is needed.": {
+    "ja": "画像の図形は移動、サイズ変更、回転、接続ができます。画像はJSONや画像出力に含まれるため、別途ダウンロードやサインインは不要です。",
+    "zh": "这些图像形状可以移动、调整大小、旋转和连接。图像包含在保存的 JSON 和导出的图片中，无需另行下载或登录。",
+    "es": "Mueve, redimensiona, gira y conecta estas formas de imagen. Las imágenes se incluyen en el JSON guardado y las exportaciones; no necesitas descargarlas ni iniciar sesión.",
+    "pt": "Mova, redimensione, gire e conecte essas formas de imagem. As imagens ficam no JSON salvo e nas exportações; não é necessário baixá-las nem entrar em uma conta.",
+    "fr": "Déplacez, redimensionnez, faites pivoter et reliez ces formes d'image. Leurs images sont incluses dans le JSON enregistré et les exports ; aucun téléchargement ni connexion n'est nécessaire.",
+    "de": "Diese Bildformen lassen sich verschieben, skalieren, drehen und verbinden. Die Grafiken bleiben in gespeicherten JSON-Dateien und Bildexporten enthalten; kein Download oder Anmelden erforderlich.",
+    "ko": "이미지 도형을 이동하고 크기를 조정하며 회전하거나 연결할 수 있습니다. 이미지는 저장된 JSON과 내보낸 이미지에 포함되므로 별도 다운로드나 로그인이 필요 없습니다."
+  },
+  "Shapes before the Users and Office building tiles": {
+    "ja": "UsersとOffice buildingを追加する前のShapes",
+    "zh": "添加 Users 和 Office building 图块之前的 Shapes",
+    "es": "Shapes antes de añadir Users y Office building",
+    "pt": "Shapes antes de adicionar Users e Office building",
+    "fr": "Shapes avant l'ajout de Users et Office building",
+    "de": "Shapes vor dem Hinzufügen von Users und Office building",
+    "ko": "Users 및 Office building 타일 추가 전 Shapes"
+  },
+  "The two new Shapes tiles and their original artwork on the canvas": {
+    "ja": "Shapesの新しい2つのタイルと、元の画像を使ってキャンバスに配置した図形",
+    "zh": "两个新的 Shapes 图块及其在画布上的原始图像",
+    "es": "Las dos nuevas fichas de Shapes y sus imágenes originales en el lienzo",
+    "pt": "Os dois novos blocos de Shapes e suas imagens originais na tela",
+    "fr": "Les deux nouvelles vignettes Shapes et leurs images d'origine sur le canevas",
+    "de": "Die zwei neuen Shapes-Kacheln und ihre Originalgrafiken auf der Zeichenfläche",
+    "ko": "두 개의 새 Shapes 타일과 캔버스에 배치된 원본 이미지"
+  }
+}

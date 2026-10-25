@@ -21,6 +21,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { SHAPE_TILES } = require('./test-networking-palette.cjs');
 
 const PUBLIC =
   process.argv[2] || path.join(__dirname, '..', 'index.html');
@@ -265,8 +266,8 @@ async function checkFeedbackClicks(page, edition) {
     pf.bodyText === nf.bodyText ? undefined : { production: pf.bodyText, comparison: nf.bodyText });
   ok(comparison.errors.length === 0, 'the explicit comparison bundle was clean', comparison.errors.slice(0, 3));
   }
-  ok(await pub.page.locator('[data-nds-accordion-section="shapes"] [data-nds-shape-tile]').count() === 24,
-    'the full approved 24-shape palette is present');
+  ok(await pub.page.locator('[data-nds-accordion-section="shapes"] [data-nds-shape-tile]').count() === SHAPE_TILES.length,
+    `the full approved ${SHAPE_TILES.length}-shape palette is present`);
   ok(await pub.page.locator('[data-nds-shape-variant="text-box"]').count() === 1, 'Text box is included');
   ok(await pub.page.locator('[data-nds-import-icons]').count() === 1, 'icon import is available');
   ok(await pub.page.locator('[data-nds-accordion-header][draggable="true"]').count() === 5, 'all five section headers can be reordered');

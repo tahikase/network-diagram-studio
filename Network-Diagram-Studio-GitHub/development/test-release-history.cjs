@@ -4,6 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { readReleaseFixture } = require('./test-release-fixture.cjs');
+const copies = entry => [entry.category, entry.title, entry.description, entry.note, entry.before.caption, entry.after.caption];
 
 async function main() {
   const { checkReleaseAudience, checkReleaseHistory, sealReleaseHistory, verifyReleaseBundle, markReleasePublished } =
@@ -193,6 +194,9 @@ async function main() {
         const changed = structuredClone(entries);
         changed.find(item => item.version === corrected.version).note = entries.find(item => item.note !== entry.note).note;
         json(manifestFile, changed);
+        const translations = structuredClone(dictionary);
+        if (!changed.some(item => copies(item).includes(entry.note))) delete translations[entry.note];
+        json(dictionaryFile, translations);
       }, /previously published correction.*changed/, sealReleaseHistory);
       rejected(() => {
         const image = path.join(root, 'src', 'updates', 'release-images', entry.after.file);
@@ -214,7 +218,14 @@ async function main() {
       }, /later fix\/internal release/, checkReleaseAudience);
       restore();
       const archived = JSON.parse(fs.readFileSync(path.join(archive, 'entry.json')));
-      assert.throws(() => verifyReleaseBundle(bundle() + archived.title, root), /contains nonpublic release communication/);
+      const privateCopy = copies(archived).find(copy => !Object.hasOwn(dictionary, copy));
+      if (privateCopy) {
+        assert.throws(() => verifyReleaseBundle(bundle() + privateCopy, root), /contains nonpublic release communication/);
+      }
+      if (Object.hasOwn(dictionary, archived.title)) {
+        assert.equal(verifyReleaseBundle(bundle() + archived.title, root).count, entries.length,
+          'An unchanged public title remains valid when its image or caption is corrected');
+      }
       assert.throws(() => verifyReleaseBundle(bundle() + 'data:image/png;base64,' +
         fs.readFileSync(path.join(archive, archived.after.file)).toString('base64'), root), /nonpublic release image/);
       assert.equal(checkReleaseHistory(root).count, entries.length, 'Correction preserves the public product count');

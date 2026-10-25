@@ -112,7 +112,7 @@ async function verify(entry, index) {
     return p;
   }
   async function shortcut(keys) {
-    await page.locator('[data-nds-fullscreen]').focus();
+    await page.locator('[data-nds-menu-trigger="canvas-view"]').focus();
     await page.keyboard.press(keys);
     await settle();
   }

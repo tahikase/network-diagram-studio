@@ -293,6 +293,7 @@ interface TileProps {
   label: string;
   /** v0.9 — when set, the tile art is generated from shape-geometry. */
   geom?: string;
+  image?: string;
   /** Drop aspect ratio (w / h), used to size the generated art. */
   aspect?: number;
   onClickDrop: () => void;
@@ -301,7 +302,7 @@ interface TileProps {
   onToggleStar?: () => void;
 }
 
-function Tile({ variant, label, geom, aspect, onClickDrop, starred, onToggleStar }: TileProps) {
+function Tile({ variant, label, geom, image, aspect, onClickDrop, starred, onToggleStar }: TileProps) {
   const t = useT();
   const Thumb = THUMB_BY_VARIANT[variant];
   return (
@@ -323,7 +324,9 @@ function Tile({ variant, label, geom, aspect, onClickDrop, starred, onToggleStar
       className="relative aspect-square w-full flex items-center justify-center rounded-md bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 transition cursor-grab active:cursor-grabbing"
     >
       {onToggleStar && <StarToggle filled={!!starred} onToggle={onToggleStar} />}
-      {Thumb ? <Thumb /> : geom ? <GeomThumb geom={geom} aspect={aspect ?? 1} /> : null}
+      {image
+        ? <img src={image} width={28} height={22} alt="" draggable={false} style={{ objectFit: 'contain' }} />
+        : Thumb ? <Thumb /> : geom ? <GeomThumb geom={geom} aspect={aspect ?? 1} /> : null}
     </button>
   );
 }
@@ -350,6 +353,7 @@ export function ShapePresetTile({
       variant={preset.variant}
       label={preset.label}
       geom={typeof preset.overrides?.geom === 'string' ? preset.overrides.geom : undefined}
+      image={typeof preset.overrides?.canvasImage === 'string' ? preset.overrides.canvasImage : undefined}
       aspect={preset.size ? preset.size.w / preset.size.h : 1}
       onClickDrop={onDrop}
       starred={starred}

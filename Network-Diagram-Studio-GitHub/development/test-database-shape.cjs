@@ -146,15 +146,15 @@ async function verify(entry) {
     });
     stage = 'exact palette slot and thumbnail';
     const tiles = page.locator('[data-nds-accordion-section="shapes"] [data-nds-shape-tile]');
-    assert.equal(SHAPE_TILES.length, 24); assert.equal(RETIRED_VARIANTS.length, 101);
+    assert.equal(SHAPE_TILES.length, 26); assert.equal(RETIRED_VARIANTS.length, 101);
     const inventory = await tiles.evaluateAll(elements => elements.map(el => ({
       variant: el.dataset.ndsShapeVariant, x: Math.round(el.getBoundingClientRect().x), y: Math.round(el.getBoundingClientRect().y),
     })));
-    assert.deepEqual(inventory.map(item => item.variant), SHAPE_TILES, 'The original 23 tiles keep their order');
-    assert.deepEqual(inventory.slice(-2).map(item => item.variant), ['geom-brick-wall', 'geom-database']);
-    assert.equal(new Set(inventory.map(item => item.y)).size, 6);
+    assert.deepEqual(inventory.map(item => item.variant), SHAPE_TILES, 'Existing tiles keep their order before the two new image tiles');
+    assert.deepEqual(inventory.slice(22, 24).map(item => item.variant), ['geom-brick-wall', 'geom-database']);
+    assert.equal(new Set(inventory.map(item => item.y)).size, 7);
     assert.equal(inventory[23].y, inventory[22].y); assert.equal(inventory[23].x, inventory[3].x);
-    const tile = tiles.last();
+    const tile = page.locator('[data-nds-accordion-section="shapes"] [data-nds-shape-variant="geom-database"]');
     assert.equal(await tile.getAttribute('aria-label'), 'Database');
     const thumb = tile.locator('svg[viewBox="0 0 32 24"]');
     const thumbSize = { x: (32 - 18 * 150 / 160) / 2, y: 3, w: 18 * 150 / 160, h: 18 };

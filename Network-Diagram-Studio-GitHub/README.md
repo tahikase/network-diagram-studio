@@ -75,6 +75,25 @@ leave the library unchanged. The palette footer does not show this message.
 Review diagrams, screenshots, Notes, and JSON files for sensitive information
 before sharing them.
 
+## Find, focus and protect the layout
+
+**Find** searches names, IPs and property values in the active diagram. Choose
+a result to select and center its resource. **Focus selection** appears when
+objects are selected and adjusts the view without moving them.
+
+Choose **More view options > Lock layout** to prevent accidental moves, resize,
+rotation and connector adjustments. Select objects as usual; **Hand (V)** pans
+and the mouse wheel or **+/-** zooms while locked. Click **Layout locked** to
+unlock. Undo/redo is paused while locked. Text/style editing and adding/removing
+objects remain available; this is layout protection, not a read-only document.
+The lock lasts only for the current application session, not in saved JSON.
+
+**Microsoft Docs**, beside Export, searches official Azure articles and shows
+networking articles first. Enter keywords and press **Search** for titles and
+links. Internet is required. Only your submitted keywords and application/protocol
+metadata are sent to Microsoft's public Learn service; your diagram and Notes
+stay local. The editor and local **Find** continue to work offline.
+
 ## Shape text
 
 **Database** is the last tile in **Shapes**, immediately after the brick wall.
@@ -160,7 +179,7 @@ and must not relabel bug fixes as features or enhancements.
 
 ## Version
 
-Network Diagram Studio v0.9.146
+Network Diagram Studio v0.9.156
 
 ## License
 

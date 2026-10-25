@@ -4,11 +4,13 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
+const IMAGE_SHAPES = ['icon-users', 'icon-office-building'];
 const NETWORK_SHAPES = [
   'rect-sharp', 'rect-rounded', 'text-box', 'rect-dashed', 'rect-filled', 'rect-rounded-filled',
   'ellipse', 'circle', 'ellipse-filled', 'callout',
   'geom-cloud', 'geom-speech', 'geom-actor', 'geom-terminator', 'geom-sequential-data',
   'geom-arrow-right', 'geom-arrow-quad', 'geom-brick-wall', 'geom-database',
+  ...IMAGE_SHAPES,
 ];
 const ARROW_STYLES = ['straight', 'elbow', 'line', 'dashed', 'double', 'curved'];
 const PALETTE_ARROW_STYLES = ['straight', 'line', 'dashed', 'double', 'curved'];
@@ -37,7 +39,7 @@ const RETIRED_VARIANTS = [
   'check-badge', 'warn-triangle', 'crossed-box',
 ].map(geom => 'geom-' + geom)];
 
-module.exports = { NETWORK_SHAPES, SHAPE_TILES, PALETTE_VARIANTS, RETIRED_VARIANTS };
+module.exports = { NETWORK_SHAPES, IMAGE_SHAPES, SHAPE_TILES, PALETTE_VARIANTS, RETIRED_VARIANTS };
 
 const settle = page => page.waitForTimeout(120);
 const shapeTiles = page => page.locator('[data-nds-accordion-section="shapes"] [data-nds-shape-tile]');
@@ -89,18 +91,19 @@ function appearance(shape) {
 }
 
 async function creation(page) {
-  assert.deepEqual(await tileIds(shapeTiles(page)), SHAPE_TILES, 'exact 24-tile inventory and retained order');
+  assert.deepEqual(await tileIds(shapeTiles(page)), SHAPE_TILES, 'exact 26-tile inventory and retained order');
   assert.deepEqual(await page.locator('[data-nds-accordion-header]').evaluateAll(elements =>
     elements.map(el => el.dataset.ndsAccordionHeader)), ['favorites', 'shapes', 'resources', 'imported', 'icons']);
-  assert.equal(await page.locator('[data-nds-shape-count]').getAttribute('data-nds-shape-count'), '24');
+  assert.equal(await page.locator('[data-nds-shape-count]').getAttribute('data-nds-shape-count'), String(SHAPE_TILES.length));
   const grid = page.locator('[data-nds-shape-grid]');
   assert.equal(await grid.count(), 1, 'Shapes uses a single grid');
   assert.deepEqual(await tileIds(grid.locator(':scope > [data-nds-shape-tile]')), SHAPE_TILES);
   const rows = await shapeTiles(page).evaluateAll(elements =>
     elements.map(el => Math.round(el.getBoundingClientRect().top)));
-  assert.equal(new Set(rows).size, 6, '24 tiles fill six four-column rows');
+  assert.equal(new Set(rows).size, 7, '26 tiles use seven four-column rows');
   assert.equal(rows[4], rows[7], 'rectangles and Text box follow the final line style in the second row');
-  assert.equal(rows[23], rows[22], 'Database follows the brick wall in the final row');
+  assert.equal(rows[23], rows[22], 'Database keeps its position after the brick wall');
+  assert.equal(rows[25], rows[24], 'Users and Office building share the new final row');
   const columns = await shapeTiles(page).evaluateAll(elements =>
     elements.map(el => Math.round(el.getBoundingClientRect().left)));
   assert.equal(columns[23], columns[3], 'Database occupies the fourth column, not a new row');
@@ -129,7 +132,7 @@ async function creation(page) {
   assert.deepEqual(await tileIds(shapeTiles(page)), ['text-box'], 'the restored Text box is filterable');
   await filter.fill('');
   assert.deepEqual(await tileIds(shapeTiles(page)), SHAPE_TILES);
-  console.log('PASS one 24-tile grid ending in Database; six arrow designs plus the plain line; no elbow tile or direction selector');
+  console.log('PASS one 26-tile grid with Users and Office building after Database; six arrow designs plus the plain line');
   await page.evaluate(() => {
     document.addEventListener('dragstart', event => {
       const raw = event.dataTransfer.getData('application/x-nds-drag');
@@ -158,7 +161,7 @@ async function creation(page) {
     assert.deepEqual(appearance(placed[0]), appearance(clicked), variant + ': drag retains click geometry and styling');
     await page.locator(`[data-nds-shape="${placed[0].id}"]`).waitFor({ state: 'attached' });
   }
-  console.log('PASS exact section/tile order; all 19 non-line-style shapes click, drag and render');
+  console.log('PASS exact section/tile order; all 21 non-line-style shapes click, drag and render');
 }
 
 async function restoredTextBox(page) {
@@ -192,7 +195,7 @@ async function restoredTextBox(page) {
     await editor.waitFor({ state: 'hidden' });
     assert.equal((await activeShapes(page))[0].text, caption, source + ': placing text opens a working inline editor');
     assert.ok((await page.locator(`[data-nds-shape="${shape.id}"]`).textContent()).includes(caption));
-    await page.locator('[data-nds-fullscreen]').focus();
+    await page.locator('[data-nds-menu-trigger="canvas-view"]').focus();
     await page.keyboard.press('Control+z');
     await page.waitForFunction(() => window.__nds_tabsStore.getState().activeTab().shapes[0]?.text === 'Text');
     await page.keyboard.press('Control+y');
@@ -222,6 +225,7 @@ async function search(page) {
     ['ellipse', ['ellipse', 'circle', 'ellipse-filled']],
     ['callout', ['callout']],
     ['text', ['text-box']],
+    ['icon-', IMAGE_SHAPES],
     ...PALETTE_ARROW_STYLES.map(style => ['arrow-' + style, ['arrow-' + style]]),
   ]) {
     await input.fill(query);
@@ -232,7 +236,7 @@ async function search(page) {
       expected.length, query + ': total count cannot hide retired hits behind the result cap');
     found.forEach(id => seen.add(id));
   }
-  assert.deepEqual([...seen].sort(), [...PALETTE_VARIANTS].sort(), 'all 24 creation presets remain searchable');
+  assert.deepEqual([...seen].sort(), [...PALETTE_VARIANTS].sort(), 'all 26 creation presets remain searchable');
   for (const retired of RETIRED_VARIANTS.filter(id => id.startsWith('arrow-') || id.startsWith('geom-arrow-'))) {
     await input.fill(retired);
     await settle(page);
@@ -245,7 +249,7 @@ async function search(page) {
   await input.fill('');
   await settle(page);
   assert.deepEqual(await tileIds(shapeTiles(page)), SHAPE_TILES, 'clearing global search restores the curated grid');
-  console.log('PASS search uses the same 24 unique presets; no directional duplicates or retired shapes leak through');
+  console.log('PASS search uses the same 26 unique presets; no directional duplicates or retired shapes leak through');
 }
 
 async function favorites(page) {
@@ -268,11 +272,11 @@ async function favorites(page) {
     });
     assert.deepEqual(state.shapes.sort(), [...all].sort(), 'all valid legacy pins remain in memory');
     assert.deepEqual(state.saved.sort(), [...all].sort(), 'curation does not delete saved pins');
-    assert.equal(state.total, 26, '24 visible shapes, one resource and one icon');
+    assert.equal(state.total, SHAPE_TILES.length + 2, '26 visible shapes, one resource and one icon');
     assert.deepEqual(await tileIds(page.locator('[data-nds-accordion-section="favorites"] [data-nds-shape-tile]')),
       PALETTE_VARIANTS, 'Favorites renders only the shared curated catalogue, in order');
     const header = await page.locator('[data-nds-accordion-header="favorites"]').textContent();
-    assert.equal(Number(header.match(/(\d+)\s*$/)?.[1]), 26, 'header counts only visible items');
+    assert.equal(Number(header.match(/(\d+)\s*$/)?.[1]), SHAPE_TILES.length + 2, 'header counts only visible items');
   };
   await verify();
   await page.reload();
@@ -284,14 +288,14 @@ async function favorites(page) {
   assert.deepEqual(await rail.locator('button').evaluateAll(elements =>
     elements.map(el => el.title.replace(/\s+\(\d+\)$/, ''))),
     ['Show palette', 'Favorites', 'Shapes', 'Resources', 'Imported icons', 'All icons'], 'collapsed rail follows the same order');
-  assert.equal(await rail.getByRole('button', { name: 'Favorites (26)', exact: true }).count(), 1);
+  assert.equal(await rail.getByRole('button', { name: `Favorites (${SHAPE_TILES.length + 2})`, exact: true }).count(), 1);
   await rail.getByRole('button', { name: 'Shapes', exact: true }).click();
   await page.locator('[data-nds-accordion-header="shapes"]').waitFor();
   await page.evaluate(() => window.__nds_favoritesStore.getState().clearAll());
   await settle(page);
   assert.deepEqual(await page.locator('[data-nds-accordion-section="favorites"] button:not([data-nds-accordion-header])').allTextContents(),
     ['Browse Shapes', 'Browse Resources', 'Browse All icons'], 'empty-state navigation follows the section order');
-  console.log('PASS Favorites list/header/rail agree; all 125 known pins survive reload without exposing retired tiles');
+  console.log('PASS Favorites list/header/rail agree; all 127 known pins survive reload without exposing retired tiles');
 }
 
 async function collectLegacyFixtures(page) {
@@ -354,10 +358,10 @@ async function legacyRoundtrip(page, fixtures) {
 }
 
 async function main() {
-  assert.equal(SHAPE_TILES.length, 24);
-  assert.equal(PALETTE_VARIANTS.length, 24);
+  assert.equal(SHAPE_TILES.length, 26);
+  assert.equal(PALETTE_VARIANTS.length, 26);
   assert.equal(RETIRED_VARIANTS.length, 101);
-  assert.equal(new Set([...PALETTE_VARIANTS, ...RETIRED_VARIANTS]).size, 125);
+  assert.equal(new Set([...PALETTE_VARIANTS, ...RETIRED_VARIANTS]).size, 127);
   const browser = await chromium.launch();
   try {
     const candidate = await open(browser, process.argv[2] || path.join(__dirname, '..', 'index.html'));
