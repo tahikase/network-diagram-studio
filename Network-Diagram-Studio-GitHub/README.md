@@ -146,7 +146,6 @@ README.md
 README.txt
 AGENTS.md
 THIRD-PARTY-NOTICES.txt
-development\
 ```
 
 Keep `index.html` and all four `production_*` folders together. They provide ARM
@@ -156,18 +155,18 @@ copies.
 
 ## Developing and releasing
 
-This is the main production project. The `development` folder contains its own
-editable source, runtime asset templates, dependency lockfile, tests and release
-tools. A colleague can copy this complete folder and work without a separate
-demo project. See `development\README.md` for setup and the release workflow.
+This is the production-only installed package. The editable application,
+runtime asset templates, dependency lockfile, tests and release tools live
+separately in `..\network-diagram-studio\development`. See that directory's
+`README.md` for development setup and the release workflow.
 
 Normal builds stage a candidate without replacing the installed app.
 Publication is a separate, verified command and updates only this production
-folder. The demo/testing project is independent and is not automatically
-updated. Keep `development` when sharing editable source; omit its
-`node_modules` and `.release` directories.
-Staged runtime-only candidates omit `development`; share the whole main
-project, not just a staged candidate, when a colleague needs editable source.
+folder only when publication is requested. The existing legacy/demo projects
+are independent and are not automatically updated. Share the external
+development project separately when a colleague needs editable source; omit
+`node_modules`, `.release`, `.azure-preview`, customer data and credentials.
+The installed application does not require the development workspace to run.
 
 Every release needs a classification checked by the included tools. Only new
 product features and enhancements require a localized What's new entry and

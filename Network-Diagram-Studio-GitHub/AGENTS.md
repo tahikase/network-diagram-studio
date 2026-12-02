@@ -1,14 +1,18 @@
-# Network Diagram Studio - main production project
+# Network Diagram Studio - production package
 
-This folder is the authoritative production project. Its editable application,
-tests, package assets and release tools are in `development`. The root
-`index.html`, launcher and `production_*` folders are the installed application.
-Do not patch the bundled HTML or use another project as the source of truth.
+This folder contains the installed production application only: `index.html`,
+the launcher, runtime assets and distribution documentation. Do not place
+editable source, dependencies or build state here, and do not patch bundled HTML.
 
-The separate `network-diagram-studio` project is for demo/testing. Production
-releases must not read, build, synchronize or publish that project unless the
-user explicitly requests it. Copying or renaming this whole production folder
-must not introduce a dependency on its original location or a sibling folder.
+The authoritative editable project is
+`..\network-diagram-studio\development`. Read its `AGENTS.md` and `README.md`
+before changing the application. In the release policy below, `development\`
+means that external source directory, never a child of this production folder.
+The pre-existing legacy/demo sources in `network-diagram-studio` are separate
+and must not be merged or published as the current app.
+
+Production remains a portable runtime: copying or renaming this folder must
+not require the development workspace to run the installed application.
 
 ## Changes and publication
 
@@ -19,10 +23,11 @@ must not introduce a dependency on its original location or a sibling folder.
   make those components demo-only.
 - Increment `development\src\version.ts` for every application or release-input
   change. Package tooling, runtime assets and regression tests are sealed too.
-- Run checks from `development`. `npm run build` stages a complete candidate
+- Run checks from the external `development` directory. `npm run build` stages a complete candidate
   under `.release`; it never publishes. It uses the included icon sprite.
-- Review the staged app and run `npm run release:verify`. Only then run
-  `npm run release:publish` to update this project's root application.
+- Review the staged app and run `npm run release:verify`. Only after an explicit
+  publication request run `npm run release:publish` to update this production
+  folder. Moving source or changing development does not authorize publication.
 - Publication checks the reviewed source and package hashes, refuses concurrent
   installed edits, backs up changed files, verifies the installed app and seals
   the published history. Never bypass the gate or hand-edit its lock.

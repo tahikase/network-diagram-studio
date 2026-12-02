@@ -1,5 +1,6 @@
 development/node_modules/
 development/.release/
+development/.azure-preview/
 development/_test_*.png
 development/_test_*.svg
 development/*.tsbuildinfo
