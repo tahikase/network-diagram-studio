@@ -47,8 +47,8 @@ scheduler (0.27.0) - MIT
   licenses\scheduler-0.27.0\LICENSE
 use-sync-external-store (1.6.0) - MIT
   licenses\use-sync-external-store-1.6.0\LICENSE
-zod (4.4.3) - MIT
-  licenses\zod-4.4.3\LICENSE
+zod (4.6.7) - MIT
+  licenses\zod-4.6.7\LICENSE
 zustand (5.0.14) - MIT
   licenses\zustand-5.0.14\LICENSE
 

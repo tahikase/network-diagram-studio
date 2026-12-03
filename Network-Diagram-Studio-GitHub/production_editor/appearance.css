@@ -1,9 +1,6 @@
-/* Production leaf-card layout promoted from the approved non-production skin. */
+/* Keep the leaf footprint and text layout without painting a card. */
 .nds-leaf-row {
-  background: transparent !important;
-  border: 1px solid #9ca3af !important;
-  box-shadow: none !important;
-  overflow: visible !important;
+  border: 1px solid transparent;
   justify-content: center;
 }
 .nds-leaf-row > .flex-1 {
@@ -50,6 +47,9 @@
   overflow: visible !important;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.nds-leaf-row .text-center > [data-nds-resource-name] {
+  min-height: 1.3em;
 }
 .nds-leaf-row .text-center > .truncate {
   font-size: calc(13px * var(--nds-d-text)) !important;
@@ -103,9 +103,6 @@
   font-size: calc(12px * var(--nds-d-text)) !important;
   line-height: 1.25 !important;
   overflow-wrap: anywhere;
-}
-html[data-theme="dark"] .nds-leaf-row {
-  border-color: #6b7280 !important;
 }
 html[data-theme="dark"] .nds-leaf-row > .flex-1 > .w-full:not(.text-center) {
   border-left-color: var(--color-slate-600);

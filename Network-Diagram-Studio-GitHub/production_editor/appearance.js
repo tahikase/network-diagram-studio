@@ -8,9 +8,9 @@
   const scale = (factor, textScale) => factor / 1.3 *
     (Number.isFinite(textScale) ? Math.max(.5, Math.min(3, textScale)) : 1);
   const baseIconSize = value => Number.isFinite(value) ? Math.max(16, Math.min(256, value)) : 56;
-  function showTypeCaption(data, fallback) {
+  function showTypeCaption(data) {
     const normalize = value => String(value ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
-    const caption = normalize(data.typeCaption ?? data.typeLabel ?? fallback);
+    const caption = normalize(data.typeCaption);
     return caption !== '' && caption !== normalize(data.name);
   }
   function minimumWidth(factor, textScale, iconSize) {
@@ -42,8 +42,7 @@
   }
   function footprint(node, factor, boxWidth, resourceType, customLabel) {
     const data = node.data;
-    const fallback = resourceType(node.type).label;
-    const caption = showTypeCaption(data, fallback) ? data.typeCaption ?? data.typeLabel ?? fallback : '';
+    const caption = showTypeCaption(data) ? data.typeCaption : '';
     const fields = fieldsOf(node, resourceType, customLabel);
     const font = getComputedStyle(document.body).fontFamily;
     const key = JSON.stringify([factor, boxWidth, font, caption, data.name, data.subtitle, fields, data.notes, data.textScale, data.iconSize]);
@@ -59,7 +58,7 @@
     element('div', 'rounded-full', undefined, content);
     const identity = element('div', 'text-center w-full', undefined, content);
     if (caption !== '') element('div', 'nds-type-caption font-semibold uppercase tracking-wide', caption, identity);
-    element('div', 'font-semibold', data.name ?? '', identity);
+    element('div', 'font-semibold', data.name?.trim() ? data.name : '', identity).setAttribute('data-nds-resource-name', '');
     if (data.subtitle) element('div', 'truncate mt-0.5', data.subtitle, identity);
     if (fields.length) {
       const block = element('div', 'w-full flex flex-col gap-[1px]', undefined, content);

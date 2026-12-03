@@ -44,14 +44,6 @@
     return head === 'none' || (endpoint === 'start' && head !== 'both') ? undefined : original;
   }
 
-  function dropHandles(target, point, zoom, backwards, refForDrop, handleKeyForAnchor) {
-    if (target.kind !== 'shape') return {};
-    // Shape handles cannot receive RF drops. Reuse the overlay's native
-    // nearest-dot binding and 18-screen-pixel tolerance in the body fallback.
-    const key = handleKeyForAnchor(refForDrop(target, point, 18 / zoom).anchor);
-    return key ? { [backwards ? 'sourceHandle' : 'targetHandle']: (backwards ? 's-' : 't-') + key } : {};
-  }
-
   function choose(id, attribute, value) {
     if (!(attribute === 'head' && ['none', 'end', 'both'].includes(value)) &&
         !(attribute === 'route' && ['straight', 'bent'].includes(value))) {
@@ -99,5 +91,5 @@
       h('p', { className: 'nds-connector-hint' }, words[6]));
   }
 
-  window.ndsProductionConnectors = Object.freeze({ install, defaults, route, marker, dropHandles, panel });
+  window.ndsProductionConnectors = Object.freeze({ install, defaults, route, marker, panel });
 })();

@@ -31,6 +31,9 @@ is moved later, run the shortcut creator again.
 - **Screenshot** captures resources, connectors, Shapes and pencil strokes in
   the selected area, using the current zoom and theme.
 - Browser auto-save is local to the current browser profile and computer.
+- New resources start unnamed. Select one to see its type, then double-click
+  the hint or enter a **Name** in Properties. Type hints never appear in image
+  exports or screenshots. Existing saved and imported names are unchanged.
 - Import SVG/PNG icons or an icon folder; library backup/restore is available.
   Save JSON embeds artwork used in the diagram for sharing.
 - Drag palette section headers to reorder them; the browser remembers the order.
@@ -75,24 +78,19 @@ leave the library unchanged. The palette footer does not show this message.
 Review diagrams, screenshots, Notes, and JSON files for sensitive information
 before sharing them.
 
-## Find, focus and protect the layout
+## Focus and protect the layout
 
-**Find** searches names, IPs and property values in the active diagram. Choose
-a result to select and center its resource. **Focus selection** appears when
-objects are selected and adjusts the view without moving them.
+**Focus selection** appears when objects are selected and adjusts the view
+without moving them. Use the palette search to find resources, icons and shapes
+to add. The standalone **Find** and **Microsoft Docs** buttons are only
+available in the hosted preview.
 
-Choose **More view options > Lock layout** to prevent accidental moves, resize,
+Choose **View > Lock layout** to prevent accidental moves, resize,
 rotation and connector adjustments. Select objects as usual; **Hand (V)** pans
 and the mouse wheel or **+/-** zooms while locked. Click **Layout locked** to
 unlock. Undo/redo is paused while locked. Text/style editing and adding/removing
 objects remain available; this is layout protection, not a read-only document.
 The lock lasts only for the current application session, not in saved JSON.
-
-**Microsoft Docs**, beside Export, searches official Azure articles and shows
-networking articles first. Enter keywords and press **Search** for titles and
-links. Internet is required. Only your submitted keywords and application/protocol
-metadata are sent to Microsoft's public Learn service; your diagram and Notes
-stay local. The editor and local **Find** continue to work offline.
 
 ## Shape text
 
@@ -178,7 +176,7 @@ and must not relabel bug fixes as features or enhancements.
 
 ## Version
 
-Network Diagram Studio v0.9.156
+Network Diagram Studio v0.9.184
 
 ## License
 

@@ -31,6 +31,8 @@ not require the development workspace to run the installed application.
 - Publication checks the reviewed source and package hashes, refuses concurrent
   installed edits, backs up changed files, verifies the installed app and seals
   the published history. Never bypass the gate or hand-edit its lock.
+- Keep hosted Azure deployment preview UI, assets and announcements out of
+  the installed app. Hosted candidates cannot pass the production publish gate.
 - Preserve root launch paths, offline assets, licenses, BAT CRLF and versioned
   launcher/readmes. Never upload or modify remote GitHub without permission.
 - Do not copy caches, `.release`, `node_modules`, customer data or credentials
@@ -58,6 +60,8 @@ This is a mandatory build check, not an optional writing guideline.
    allowed. Fix is archive-only. In mixed releases, announce only the new
    product update, not its accompanying fixes. Never relabel a bug fix as a
    feature or enhancement. Preserve genuine older product entries and layout.
+   Mark hosted-only product entries with `audience: "azure-preview"` in the
+   classification ledger; keep their original history in the hosted edition.
 4. Review classification and product impact before `npm run release:seal`.
    Preview/build and release gates reject Fix categories, `fix`/`internal`
    entries in What's new, missing product entries, orphan public images and
