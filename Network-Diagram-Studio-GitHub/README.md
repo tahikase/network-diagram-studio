@@ -41,6 +41,8 @@ is moved later, run the shortcut creator again.
 - New resources start unnamed. Select one to see its type, then double-click
   the hint or enter a **Name** in Properties. Type hints never appear in image
   exports or screenshots. Existing saved and imported names are unchanged.
+- Select a standalone icon and turn on **Show box** below **Text size** to add
+  a thin outline with no fill. It is saved with the icon and appears in exports.
 - Import SVG/PNG icons or an icon folder; library backup/restore is available.
   Save JSON embeds artwork used in the diagram for sharing.
 - Drag palette section headers to reorder them; the browser remembers the order.
@@ -183,7 +185,7 @@ and must not relabel bug fixes as features or enhancements.
 
 ## Version
 
-Network Diagram Studio v0.9.185
+Network Diagram Studio v0.9.186
 
 ## License
 

@@ -1,4 +1,4 @@
-NETWORK DIAGRAM STUDIO v0.9.185
+NETWORK DIAGRAM STUDIO v0.9.186
 ================================
 
 HOW TO RUN
@@ -33,6 +33,8 @@ saving, check the download before choosing Open Workspace to continue.
 PNG and SVG export static images.
 Screenshot captures resources, connectors, Shapes and pencil strokes in the
 selected area, using the current zoom and theme.
+Select a standalone icon and turn on Show box below Text size to add a thin
+outline with no fill. It is saved with the icon and appears in exports.
 Hand panning and object dragging avoid unnecessary redraws and toolbar layout
 work without flattening the artwork or changing the editable objects.
 Fullscreen, the drawing toolbar, the tab strip/New tab and the closed Notes
