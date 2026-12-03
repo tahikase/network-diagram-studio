@@ -26,11 +26,18 @@ is moved later, run the shortcut creator again.
 
 - **Save JSON** preserves the current tab's editable diagram, Notes, comments,
   and images. It does not save the complete tab strip.
-- **Load JSON** opens a saved diagram.
+- **Load JSON** opens one saved diagram in the current tab.
+- **File → Save Workspace** downloads one `.nds-workspace.json` with all tabs,
+  their order, the active tab, and all editable diagrams, Notes, comments,
+  referenced screenshots and used custom icons.
+- **File → Open Workspace** restores those tabs offline. If you have unsaved
+  edits, choose **Save First**, **Open Without Saving** or **Cancel**. After
+  saving, check the download before choosing **Open Workspace** to continue.
 - **PNG** and **SVG** export static images.
 - **Screenshot** captures resources, connectors, Shapes and pencil strokes in
   the selected area, using the current zoom and theme.
-- Browser auto-save is local to the current browser profile and computer.
+- Browser auto-save recovers work in the current browser profile; it does not
+  create a portable workspace file.
 - New resources start unnamed. Select one to see its type, then double-click
   the hint or enter a **Name** in Properties. Type hints never appear in image
   exports or screenshots. Existing saved and imported names are unchanged.
@@ -176,7 +183,7 @@ and must not relabel bug fixes as features or enhancements.
 
 ## Version
 
-Network Diagram Studio v0.9.184
+Network Diagram Studio v0.9.185
 
 ## License
 

@@ -1,4 +1,4 @@
-NETWORK DIAGRAM STUDIO v0.9.184
+NETWORK DIAGRAM STUDIO v0.9.185
 ================================
 
 HOW TO RUN
@@ -24,8 +24,13 @@ If you move the extracted folder later, run the shortcut creator again.
 SAVING AND SHARING
 ------------------
 Save JSON preserves the current tab's editable diagram, Notes, comments, and
-images. It does not save the complete tab strip.
-Load JSON opens a saved diagram. PNG and SVG export static images.
+images. Load JSON opens one saved diagram in the current tab.
+File > Save Workspace downloads one .nds-workspace.json with all tabs, their
+order, the active tab, and all editable diagrams, Notes, comments, referenced
+screenshots and used custom icons. File > Open Workspace restores them offline.
+For unsaved edits, choose Save First, Open Without Saving or Cancel. After
+saving, check the download before choosing Open Workspace to continue.
+PNG and SVG export static images.
 Screenshot captures resources, connectors, Shapes and pencil strokes in the
 selected area, using the current zoom and theme.
 Hand panning and object dragging avoid unnecessary redraws and toolbar layout
@@ -35,7 +40,8 @@ button use 55%-transparent backgrounds. Text, icons and selected tools stay
 solid. Light/dark themes, hover and keyboard focus are preserved. Reduced
 transparency or forced-color preferences use opaque surfaces instead.
 
-Browser auto-save stays in the current browser profile and computer.
+Browser auto-save recovers work in the current profile; it does not create a
+portable workspace file.
 Import SVG/PNG icons or a folder; back up and restore the library from its menu.
 Save JSON embeds icons used by the diagram. Drag palette section headers to
 reorder them; the browser remembers that order.
