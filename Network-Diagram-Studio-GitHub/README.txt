@@ -1,4 +1,4 @@
-NETWORK DIAGRAM STUDIO v0.9.187
+NETWORK DIAGRAM STUDIO v0.9.188
 ================================
 
 HOW TO RUN
